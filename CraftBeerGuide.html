@@ -1,0 +1,2512 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Craft Beer Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --amber: #C8762A;
+  --amber2: #E8932E;
+  --amber-light: #F9EDD6;
+  --amber-pale: #FDF6EC;
+  --stout: #1C1008;
+  --malt: #7A4F28;
+  --hop: #3D6B35;
+  --hop-light: #C5DBBA;
+  --foam: #FBF8F2;
+  --cream: #F5EDD8;
+  --text: #1C1008;
+  --text2: #5A3E28;
+  --text3: #9A7A60;
+  --border: rgba(120,80,30,0.15);
+  --border2: rgba(120,80,30,0.28);
+  --card-bg: #FFFDF9;
+  --page-bg: #F7F2EA;
+  --r: 16px;
+  --rm: 12px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;background:var(--page-bg);font-family:'DM Sans',sans-serif;color:var(--text);}
+body{display:flex;flex-direction:column;align-items:center;min-height:100vh;}
+#app{width:100%;max-width:480px;min-height:100vh;background:var(--foam);display:flex;flex-direction:column;position:relative;overflow:hidden;}
+
+/* ── SCREENS ── */
+.screen{display:none;flex-direction:column;min-height:100vh;padding:0 0 80px;}
+.screen.active{display:flex;}
+
+/* ── HEADER ── */
+.top-bar{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 12px;background:var(--foam);position:sticky;top:0;z-index:10;border-bottom:1px solid var(--border);}
+.top-bar h1{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--stout);letter-spacing:0.01em;}
+.top-bar .sub{font-size:11px;color:var(--text3);letter-spacing:0.02em;}
+.logo-circle{width:34px;height:34px;background:var(--amber);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.back-btn{background:none;border:none;font-size:13px;color:var(--text3);cursor:pointer;display:flex;align-items:center;gap:4px;font-family:'DM Sans',sans-serif;padding:4px 0;}
+.back-btn:active{opacity:.6;}
+
+/* ── HOME ── */
+#screen-home .scroll-area{padding:20px 16px 0;flex:1;}
+.home-greeting{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;color:var(--stout);line-height:1.3;margin-bottom:4px;}
+.home-sub{font-size:13px;color:var(--text3);margin-bottom:20px;line-height:1.5;}
+
+/* Glass animation */
+.glass-wrap{display:flex;justify-content:center;margin:0 0 20px;}
+.glass-svg{width:64px;height:80px;}
+
+/* Exclusion filter banner */
+.exclusion-banner{background:var(--amber-light);border:1px solid var(--border2);border-radius:var(--rm);padding:10px 14px;margin-bottom:16px;display:flex;align-items:center;gap:10px;cursor:pointer;}
+.exclusion-banner .ex-label{font-size:12px;color:var(--malt);font-weight:500;flex:1;}
+.exclusion-banner .ex-count{font-size:11px;background:var(--amber);color:#fff;padding:2px 8px;border-radius:10px;}
+.exclusion-banner .ex-icon{font-size:16px;}
+
+.section-label{font-size:11px;font-weight:500;color:var(--text3);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:10px;}
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;}
+.mode-card{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--r);padding:14px 12px;cursor:pointer;text-align:left;transition:transform 0.12s,box-shadow 0.12s,border-color 0.12s;position:relative;overflow:hidden;}
+.mode-card::after{content:'';position:absolute;inset:0;background:var(--amber);opacity:0;transition:opacity 0.15s;border-radius:var(--r);}
+.mode-card:active{transform:scale(0.96);}
+.mode-card:active::after{opacity:0.06;}
+.mode-card .mc-icon{font-size:22px;display:block;margin-bottom:6px;}
+.mode-card .mc-label{font-size:13px;font-weight:500;color:var(--stout);display:block;margin-bottom:2px;}
+.mode-card .mc-desc{font-size:10px;color:var(--text3);line-height:1.4;}
+.mode-card.full{grid-column:1/-1;}
+.mode-card.accent{border-color:var(--amber);background:var(--amber-pale);}
+.mode-card.accent .mc-label{color:var(--malt);}
+
+/* ── FINDER ── */
+#screen-finder .scroll-area{padding:16px 16px 0;flex:1;}
+
+/* Step progress (グラス廃止→シンプルなステップ表示) */
+.step-progress{display:flex;align-items:center;gap:8px;margin-bottom:16px;padding:10px 14px;background:var(--amber-pale);border-radius:var(--rm);}
+.step-dots{display:flex;gap:5px;}
+.step-dot{width:7px;height:7px;border-radius:50%;background:var(--border2);transition:background 0.3s;}
+.step-dot.active{background:var(--amber);}
+.step-dot.done{background:var(--amber);opacity:0.45;}
+.step-text{font-size:12px;color:var(--malt);flex:1;}
+
+/* Breadcrumb trail */
+.trail{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px;}
+.trail-chip{display:flex;align-items:center;gap:4px;font-size:11px;color:var(--text3);background:var(--cream);border:1px solid var(--border);border-radius:20px;padding:3px 9px;}
+.trail-chip .tc-icon{font-size:12px;}
+
+/* Question */
+.q-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:600;color:var(--stout);margin-bottom:4px;line-height:1.3;}
+.q-sub{font-size:13px;color:var(--text3);margin-bottom:18px;line-height:1.5;}
+.option-list{display:flex;flex-direction:column;gap:10px;}
+.opt-card{background:var(--card-bg);border:1.5px solid var(--border);border-radius:var(--r);padding:14px 16px;cursor:pointer;display:flex;align-items:flex-start;gap:12px;text-align:left;width:100%;font-family:'DM Sans',sans-serif;transition:transform 0.1s,border-color 0.12s,background 0.12s;position:relative;overflow:hidden;}
+.opt-card::after{content:'';position:absolute;inset:0;background:var(--amber);opacity:0;transition:opacity 0.15s;border-radius:14px;}
+.opt-card:active{transform:scale(0.97);}
+.opt-card:active::after{opacity:0.07;}
+.opt-card.selected{border-color:var(--amber);background:var(--amber-pale);}
+.opt-icon{font-size:22px;flex-shrink:0;line-height:1;}
+.opt-text{}
+.opt-label{font-size:15px;font-weight:500;color:var(--stout);display:block;margin-bottom:2px;}
+.opt-sub{font-size:12px;color:var(--text3);line-height:1.4;}
+
+/* Feedback flash */
+.feedback-bar{background:var(--amber);color:#fff;font-size:13px;font-weight:500;padding:10px 16px;border-radius:var(--rm);margin-bottom:14px;display:none;animation:slideIn 0.2s ease;}
+@keyframes slideIn{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:translateY(0);}}
+
+/* ── RESULT ── */
+#screen-result .scroll-area{padding:16px 16px 0;flex:1;}
+
+/* Diagnosis card */
+.diagnosis-card{background:linear-gradient(145deg,#2C1A0E 0%,#4A2E16 100%);border-radius:var(--r);padding:22px 20px 18px;margin-bottom:16px;color:#FDF6EC;position:relative;overflow:hidden;}
+.diagnosis-card::before{content:'';position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:rgba(200,118,42,0.18);}
+.diagnosis-card::after{content:'';position:absolute;bottom:-20px;left:-20px;width:80px;height:80px;border-radius:50%;background:rgba(200,118,42,0.10);}
+.dc-badge{display:inline-block;font-size:10px;font-weight:500;background:var(--amber);color:#fff;padding:3px 10px;border-radius:20px;letter-spacing:0.07em;text-transform:uppercase;margin-bottom:10px;position:relative;z-index:1;}
+.dc-type{font-size:12px;color:rgba(253,246,236,0.6);margin-bottom:2px;position:relative;z-index:1;font-weight:300;}
+.dc-name{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:#FDF6EC;line-height:1.2;margin-bottom:8px;position:relative;z-index:1;}
+.dc-desc{font-size:13px;color:rgba(253,246,236,0.8);line-height:1.6;position:relative;z-index:1;}
+
+/* Trail summary */
+.trail-summary{background:var(--cream);border-radius:var(--rm);padding:12px 14px;margin-bottom:16px;border:1px solid var(--border);}
+.trail-summary .ts-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:8px;font-weight:500;}
+.trail-arrow{display:flex;align-items:center;flex-wrap:wrap;gap:4px;}
+.trail-arrow .ta-item{font-size:12px;color:var(--malt);font-weight:500;}
+.trail-arrow .ta-sep{font-size:10px;color:var(--text3);}
+
+/* Match scores */
+.match-section{margin-bottom:16px;}
+.match-section .sec-title{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:10px;font-weight:500;}
+.match-row{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.match-label{font-size:12px;color:var(--text2);width:80px;flex-shrink:0;}
+.match-track{flex:1;height:7px;background:var(--border);border-radius:4px;overflow:hidden;}
+.match-fill{height:100%;border-radius:4px;background:var(--amber);transition:width 0.6s ease;}
+.match-pct{font-size:12px;font-weight:500;color:var(--amber);width:32px;text-align:right;flex-shrink:0;}
+
+/* Spec grid */
+.spec-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;}
+.spec-cell{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--rm);padding:10px 12px;}
+.spec-label{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:3px;display:flex;align-items:center;gap:4px;}
+.spec-val{font-size:14px;font-weight:500;color:var(--stout);}
+.ibu-track{height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin-top:5px;}
+.ibu-fill{height:100%;border-radius:3px;background:var(--amber);}
+
+/* Tags */
+.tag-section{margin-bottom:14px;}
+.tag-section .ts-head{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:8px;font-weight:500;}
+.tag-row{display:flex;flex-wrap:wrap;gap:6px;}
+.pair-item{display:flex;flex-direction:column;background:var(--card-bg);border-radius:10px;padding:8px 12px;margin-bottom:6px;border-left:3px solid var(--amber);width:100%;}
+.pair-food{font-weight:700;font-size:13px;color:var(--stout);margin-bottom:2px;}
+.pair-reason{font-size:11px;color:var(--text3);line-height:1.4;}
+.tag{font-size:12px;padding:4px 11px;border-radius:20px;border:1px solid var(--border);color:var(--text2);background:var(--card-bg);cursor:pointer;position:relative;}
+.tag.hop{background:#EEF5E7;color:#3A5530;border-color:#B8D4A0;}
+.tag.yeast{background:#FFF4E0;color:#7A4A10;border-color:#E8C97A;}
+.tag[data-tip]{border-bottom:1px dashed var(--amber);color:var(--malt);}
+
+/* Tooltip */
+.tooltip-box{position:fixed;z-index:1000;background:var(--stout);color:#FDF6EC;font-size:12px;padding:8px 12px;border-radius:10px;max-width:220px;line-height:1.5;pointer-events:none;display:none;box-shadow:0 4px 20px rgba(0,0,0,0.3);}
+.tooltip-box::before{content:'';position:absolute;bottom:-5px;left:50%;transform:translateX(-50%);border:5px solid transparent;border-bottom:none;border-top-color:var(--stout);}
+
+/* Brewery cards */
+.brewery-section{margin-bottom:16px;}
+.brewery-section .sec-title{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:10px;font-weight:500;}
+.brewery-scroll{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.brewery-scroll::-webkit-scrollbar{display:none;}
+.brewery-card{flex-shrink:0;width:150px;background:var(--card-bg);border:1px solid var(--border);border-radius:var(--r);padding:12px 12px 10px;}
+.bc-flag{font-size:16px;margin-bottom:4px;}
+.bc-name{font-size:13px;font-weight:500;color:var(--stout);margin-bottom:2px;line-height:1.3;}
+.bc-beer{font-size:11px;color:var(--amber);font-weight:500;margin-bottom:3px;}
+.bc-country{font-size:10px;color:var(--text3);}
+.bc-note{font-size:10px;color:var(--text3);margin-top:4px;line-height:1.4;border-top:1px solid var(--border);padding-top:4px;}
+
+/* Next recommendations */
+.next-section{margin-bottom:16px;}
+.next-section .sec-title{font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:10px;font-weight:500;}
+.next-row{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+.next-row::-webkit-scrollbar{display:none;}
+.next-card{flex-shrink:0;width:130px;background:var(--card-bg);border:1px solid var(--border);border-radius:var(--r);padding:10px 10px 8px;cursor:pointer;transition:border-color 0.12s;text-align:left;}
+.next-card:active{border-color:var(--amber);transform:scale(0.97);}
+.nc-icon{font-size:18px;display:block;margin-bottom:4px;}
+.nc-name{font-size:12px;font-weight:500;color:var(--stout);display:block;margin-bottom:2px;line-height:1.3;}
+.nc-reason{font-size:10px;color:var(--text3);line-height:1.4;}
+
+/* Action buttons */
+.action-row{display:flex;gap:8px;margin-top:4px;margin-bottom:16px;flex-wrap:wrap;}
+.btn{font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;padding:11px 18px;border-radius:var(--rm);cursor:pointer;border:1px solid var(--border2);background:var(--card-bg);color:var(--text);transition:transform 0.1s,background 0.12s;flex:1;min-width:120px;}
+.btn:active{transform:scale(0.97);}
+.btn.primary{background:var(--amber);border-color:var(--amber);color:#fff;flex:2;}
+.btn.primary:active{background:#A85E20;}
+
+/* ── EXCLUSION MODAL ── */
+.modal-overlay{position:fixed;inset:0;background:rgba(28,16,8,0.55);z-index:500;display:none;align-items:flex-end;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal-sheet{background:var(--foam);border-radius:24px 24px 0 0;padding:20px 20px 40px;width:100%;max-width:480px;max-height:80vh;overflow-y:auto;animation:sheetUp 0.25s ease;}
+@keyframes sheetUp{from{transform:translateY(60px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+.modal-handle{width:40px;height:4px;background:var(--border2);border-radius:2px;margin:0 auto 16px;}
+.modal-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:600;color:var(--stout);margin-bottom:4px;}
+.modal-sub{font-size:13px;color:var(--text3);margin-bottom:18px;line-height:1.5;}
+.ex-option{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);cursor:pointer;}
+.ex-option:last-child{border-bottom:none;}
+.ex-checkbox{width:20px;height:20px;border:2px solid var(--border2);border-radius:6px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background 0.12s,border-color 0.12s;}
+.ex-checkbox.checked{background:var(--amber);border-color:var(--amber);}
+.ex-checkbox.checked::after{content:'✓';font-size:12px;color:#fff;font-weight:700;}
+.ex-text{font-size:14px;color:var(--stout);flex:1;}
+.ex-note{font-size:11px;color:var(--text3);}
+.modal-close{width:100%;background:var(--amber);border:none;border-radius:var(--rm);padding:13px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;color:#fff;cursor:pointer;margin-top:16px;}
+
+/* ── REVERSE ── */
+#screen-reverse .scroll-area{padding:16px 16px 0;flex:1;}
+.style-grid{display:flex;flex-direction:column;}
+
+
+.st-icon{font-size:24px;display:block;margin-bottom:6px;}
+.st-name{font-size:13px;font-weight:500;color:var(--stout);display:block;margin-bottom:2px;line-height:1.3;}
+.st-badge{font-size:10px;color:var(--text3);}
+
+/* ── TRANSITIONS ── */
+.screen-enter{animation:screenIn 0.25s ease;}
+@keyframes screenIn{from{opacity:0;transform:translateX(24px);}to{opacity:1;transform:translateX(0);}}
+.screen-back{animation:screenBack 0.22s ease;}
+@keyframes screenBack{from{opacity:0;transform:translateX(-20px);}to{opacity:1;transform:translateX(0);}}
+
+/* ── Tip knowledge pill ── */
+.tip-pill{background:var(--amber-light);border:1px solid var(--border2);border-radius:var(--rm);padding:10px 14px;margin-bottom:14px;font-size:12px;color:var(--malt);line-height:1.5;}
+.tip-pill strong{color:var(--amber);}
+
+/* ── Footer ── */
+.bottom-nav{position:sticky;bottom:0;background:var(--foam);border-top:1px solid var(--border);padding:10px 20px 16px;display:flex;justify-content:center;}
+.bottom-nav .restart-btn{font-family:'DM Sans',sans-serif;font-size:12px;color:var(--text3);background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:4px;}
+
+/* Scroll area fills */
+.scroll-area{overflow-y:auto;}
+/* ── STYLE CHART ── */
+.style-chart-wrap{margin-bottom:20px;}
+.chart-category-label{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin:16px 0 8px;padding:0 2px;}
+.chart-category-label:first-child{margin-top:0;}
+.chart-row{display:flex;flex-direction:column;gap:0;}
+.style-tile{background:var(--card-bg);border:1px solid var(--border);border-radius:var(--r);padding:12px 12px;cursor:pointer;transition:border-color 0.12s,transform 0.1s;display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+.style-tile:active{border-color:var(--amber);transform:scale(0.97);}
+.st-num-circle{width:28px;height:28px;border-radius:50%;background:var(--amber);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'DM Sans',sans-serif;}
+.st-text{flex:1;min-width:0;}
+.st-name-ja{font-size:13px;font-weight:600;color:var(--stout);line-height:1.2;}
+.st-name-en{font-size:10px;color:var(--text3);margin-top:1px;}.st-name-en:empty{display:none;}
+.st-badge{font-size:10px;color:var(--text3);margin-top:1px;}
+.st-icon-right{font-size:18px;flex-shrink:0;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ══ HOME ══ -->
+  <div id="screen-home" class="screen active">
+    <div class="top-bar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="logo-circle">🍺</div>
+        <div>
+          <h1>Craft Beer Guide</h1>
+          <div class="sub">あなたの一本を見つけよう</div>
+        </div>
+      </div>
+    </div>
+    <div class="scroll-area" style="padding:20px 16px 0;flex:1;">
+      <p class="home-greeting">今夜、何を飲む？</p>
+      <p class="home-sub">質問に答えるだけで、あなたにぴったりのクラフトビールスタイルが見つかります。</p>
+
+      <div class="section-label">ビールを選ぶ</div>
+      <div class="mode-grid">
+        <div class="mode-card" onclick="startFinder('taste')">
+          <span class="mc-icon">🍷</span>
+          <span class="mc-label">味わいから</span>
+          <span class="mc-desc">フルーティー・苦み・酸味など</span>
+        </div>
+        <div class="mode-card" onclick="startFinder('mood')">
+          <span class="mc-icon">✨</span>
+          <span class="mc-label">気分から</span>
+          <span class="mc-desc">シーン・飲み方で絞り込む</span>
+        </div>
+        <div class="mode-card" onclick="startFinder('food')">
+          <span class="mc-icon">🍽️</span>
+          <span class="mc-label">食事から</span>
+          <span class="mc-desc">料理との相性・ペアリング</span>
+        </div>
+        <div class="mode-card" onclick="startFinder('season')">
+          <span class="mc-icon">🍂</span>
+          <span class="mc-label">季節・温度から</span>
+          <span class="mc-desc">夏向き・冬向きなど</span>
+        </div>
+        <div class="mode-card" onclick="startFinder('abv')">
+          <span class="mc-icon">🔢</span>
+          <span class="mc-label">度数から</span>
+          <span class="mc-desc">軽め・中程度・強め</span>
+        </div>
+        <div class="mode-card" onclick="startFinder('color')">
+          <span class="mc-icon">🎨</span>
+          <span class="mc-label">色・見た目から</span>
+          <span class="mc-desc">黄金色・黒・白濁など</span>
+        </div>
+        <div class="mode-card" onclick="startFinder('origin')">
+          <span class="mc-icon">🌍</span>
+          <span class="mc-label">産地・起源から</span>
+          <span class="mc-desc">ベルギー・米国・英国・日本など</span>
+        </div>
+      </div>
+
+      <div class="section-label" style="margin-top:16px;">スタイルを調べる</div>
+      <div class="mode-grid">
+        <div class="mode-card accent" onclick="showList()">
+          <span class="mc-icon">📋</span>
+          <span class="mc-label">スタイル一覧</span>
+          <span class="mc-desc">全28スタイルをカテゴリ別に調べる</span>
+        </div>
+        <div class="mode-card accent" onclick="showChart()">
+          <span class="mc-icon">📊</span>
+          <span class="mc-label">スタイルチャート</span>
+          <span class="mc-desc">苦み・度数・複雑さなど4軸の分布図</span>
+        </div>
+      </div>
+    </div>
+    <div style="padding:12px 16px 0;">
+      <div class="exclusion-banner" onclick="openExclusion()">
+        <span class="ex-icon">🚫</span>
+        <span class="ex-label">苦手なものを事前に除外する</span>
+        <span class="ex-count" id="ex-count-badge">設定</span>
+      </div>
+      <p style="font-size:11px;color:var(--text3);padding-bottom:16px;text-align:center;">🏅 全28スタイル収録 · 世界の銘柄紹介つき</p>
+    </div>
+  </div>
+
+  <!-- ══ FINDER ══ -->
+  <div id="screen-finder" class="screen">
+    <div class="top-bar">
+      <button class="back-btn" id="finder-back-btn">← 戻る</button>
+      <div style="font-size:12px;color:var(--text3);" id="finder-flow-label"></div>
+    </div>
+    <div class="scroll-area" style="padding:16px 16px 0;flex:1;">
+      <div class="step-progress" id="step-progress">
+        <div class="step-dots" id="step-dots"></div>
+        <div class="step-text" id="step-text">答えながら絞り込んでいきます</div>
+      </div>
+
+      <div class="feedback-bar" id="feedback-bar"></div>
+      <div class="trail" id="trail-display"></div>
+      <div class="tip-pill" id="tip-pill" style="display:none;"></div>
+
+      <p class="q-title" id="finder-q-title"></p>
+      <p class="q-sub" id="finder-q-sub"></p>
+      <div class="option-list" id="finder-options"></div>
+    </div>
+  </div>
+
+  <!-- ══ RESULT ══ -->
+  <div id="screen-result" class="screen">
+    <div class="top-bar">
+      <button class="back-btn" onclick="goHome()">← ホームへ</button>
+      <div style="font-size:12px;color:var(--text3);">あなたの診断結果</div>
+    </div>
+    <div class="scroll-area" style="padding:16px 16px 0;flex:1;" id="result-scroll">
+      <div id="result-content"></div>
+    </div>
+  </div>
+
+  <!-- ══ REVERSE ══ -->
+  <!-- ══ STYLE CHART ══ -->
+  <div id="screen-chart" class="screen">
+    <div class="top-bar">
+      <button class="back-btn" onclick="goHome()">← ホームへ</button>
+      <div style="font-size:12px;color:var(--text3);">スタイルチャート</div>
+    </div>
+    <div id="chart-hint" style="font-size:11px;color:#888;padding:7px 14px 5px;background:#fff;border-bottom:1px solid #e8e6e0;">
+      ドラッグで移動、ピンチ・ホイールで拡大縮小、ドットをタップで詳細
+    </div>
+    <div id="chart-pan-wrap" style="height:60vh;overflow:hidden;position:relative;background:#fff;touch-action:none;cursor:grab;"></div>
+    <div style="padding:10px 14px;background:#faf9f6;border-top:1px solid #e8e6e0;overflow-y:auto;flex:1;" id="chart-legend-wrap">
+      <div style="font-size:10px;color:#999;margin-bottom:6px;">1回タップ→チャートでハイライト　2回タップ→詳細へ</div>
+      <div id="chart-legend-list"></div>
+      <button onclick="showList()" style="margin-top:8px;width:100%;padding:8px;border:1px solid rgba(200,118,42,.4);border-radius:8px;background:transparent;color:#C8762A;font-size:12px;cursor:pointer;font-family:inherit;">📋 スタイル一覧へ</button>
+    </div>
+  </div>
+
+  <!-- ══ STYLE LIST ══ -->
+  <div id="screen-list" class="screen">
+    <div class="top-bar">
+      <button class="back-btn" onclick="goHome()">← ホームへ</button>
+      <div style="font-size:12px;color:var(--text3);">スタイル一覧</div>
+    </div>
+    <div class="scroll-area" style="padding:16px 16px 0;flex:1;">
+      <div id="list-content"></div>
+    </div>
+  </div>
+
+  <div id="screen-style-detail" class="screen">
+    <div class="top-bar">
+      <button class="back-btn" id="style-detail-back-btn" onclick="goBackFromDetail()">← 戻る</button>
+    </div>
+    <div class="scroll-area" style="padding:16px 16px 0;flex:1;">
+      <div id="style-detail-content"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Exclusion Modal -->
+<div class="modal-overlay" id="exclusion-modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">苦手なものを除外</div>
+    <div class="modal-sub">選んだ項目を含むスタイルは結果に表示されなくなります（近いスタイルを代替提案します）。</div>
+    <div id="ex-options-list"></div>
+    <button class="modal-close" onclick="closeExclusion()">完了</button>
+  </div>
+</div>
+
+<!-- Tooltip -->
+<div class="tooltip-box" id="tooltip-box"></div>
+
+<script>
+// ══════════════════════════════════════
+// DATA
+// ══════════════════════════════════════
+const EXCLUSIONS = [
+  {id:'sour', label:'強い酸味が苦手', note:'サワーエール系を除外'},
+  {id:'high_abv', label:'高アルコールは避けたい', note:'ABV 7%以上を除外'},
+  {id:'bitter', label:'強い苦みが苦手', note:'IBU 40以上を除外'},
+  {id:'dark', label:'黒ビール・ロースト系が苦手', note:'スタウト・ポーターを除外'},
+  {id:'light', label:'薄いビールは物足りない', note:'軽め・セッション系を除外'},
+  {id:'wheat', label:'小麦ビールが苦手', note:'ヴァイツェン・ウィットを除外'},
+];
+
+const TIPS_BANK = {"Hallertau": "ドイツ・バイエルン産のノーブルホップ。フローラル・ハーブ・スパイシーな香り。ヘレスやピルスナーに欠かせない伝統品種。", "Hallertau Blanc": "ドイツ産の新世代ホップ。白ブドウ・ライチ・パッションフルーツのようなホワイトワイン系の香りが特徴。", "Tettnang": "ドイツ産のノーブルホップ。穏やかなハーブ・スパイス・フローラルな香り。ドイツ伝統ビールに多用される。", "Saaz": "チェコ産のノーブルホップ。スパイシー・ハーブ・フローラルな香り。ピルスナーの個性を決定づける品種。", "Saaz（低量）": "チェコ産のノーブルホップを少量使用。香りのベースとして機能し、苦みより香りを重視した使い方。", "Centennial": "アメリカ産のアロマホップ。強いフローラル・柑橘系の香り。「スーパーカスケード」とも呼ばれる人気品種。", "Citra": "アメリカ産の高評価ホップ。マンゴー・ライム・パッションフルーツのような強烈なトロピカル香が特徴。", "Mosaic": "複雑なアロマを持つ多目的ホップ。ブルーベリー・松・柑橘など多彩な香りを一本で表現できる。", "Simcoe": "西海岸産の人気ホップ。松・柑橘・土のような複雑なアロマ。苦みも強くWCIPAを代表する品種。", "Cascade": "アメリカ産の定番ホップ。グレープフルーツ・柑橘・花のような香り。クラフトビール革命を牽引した品種。", "Amarillo": "アメリカ産のアロマホップ。オレンジ・グレープフルーツ・熱帯果実の香りが豊か。Cascadeの上位互換的な品種。", "Columbus": "別名CTZホップ。強烈な苦みと土・松・ハーブ系のアロマ。ダブルIPAのベースホップとして定番。", "Chinook": "アメリカ産の強苦みホップ。パイン・スパイス・グレープフルーツ系の香り。WCIPAに欠かせない品種。", "Warrior": "高アルファ酸のホップ。クリーンな苦みが特徴で、主に苦み付けに使われるベースホップ。", "Galaxy": "オーストラリア産のスタークロップホップ。パッションフルーツ・桃・柑橘の香りが強烈でNEIPAに多用。", "El Dorado": "アメリカ産の高アルファホップ。スイカ・梨・トロピカルフルーツのような甘い香りが特徴。", "Strata": "ホワイトグレープフルーツ・パイン・トロピカルのアロマを持つ新世代ホップ。コールドIPAとの相性が良い。", "Styrian Goldings": "スロベニア産のノーブルホップ。花・ハーブ・スパイシーな香りでセゾン・ベルジャン系に多用される。", "East Kent Goldings": "英国の伝統ホップ。ハニー・アース・スパイシーな香り。スタウトやポーターの風味の土台として定番。", "Fuggle": "英国の伝統ホップ。アーシー・ハーブ・ウッディな香り。バーリーワインやポーターに多用される歴史ある品種。", "Northern Brewer": "ドイツ・英国産の万能ホップ。すっきりとしたハーブ・ミント・松のような香り。ポーター系に使われる。", "Challenger": "英国産の万能ホップ。スパイシー・ハーブ・レモンのような香り。ポーターやスタウトの苦みのアクセント。", "Magnum": "ドイツ産の苦み専用ホップ。高アルファ酸で効率よく苦みを付与できる。インペリアルスタウトのベースホップ。", "Mandarina Bavaria": "ドイツ産のフルーティーホップ。マンダリンオレンジのような柑橘香がラガーに爽やかさをプラス。", "Spalt": "ドイツ産のノーブルホップ。穏やかなスパイシー・ハーブ香。ヘレスやピルスナーの調香に使われる。", "Hersbrucker": "バイエルン産ホップ。穏やかなハーブ・花・フルーティーな香り。ボック系のバランスに使われる品種。", "アメリカンエール酵母": "クリーンでニュートラルな風味のエール酵母。ホップの香りを前面に出すIPAやペールエールに最適。", "アメリカンエール酵母（高フロキュレーション）": "発酵後に素早く沈殿する性質のエール酵母。クリアなビールに仕上がる。WCIPAに使用。", "イングリッシュエール酵母": "英国伝統のエール酵母。わずかなフルーティさと複雑味を加える。スタウト・ポーター・バーリーワインに多用。", "イングリッシュエール酵母（高アルコール耐性）": "高アルコール環境でも活発に発酵できる特殊な英国酵母。インペリアルスタウト等に使用。", "バイエルンラガー酵母": "ドイツ・バイエルン地方由来のラガー酵母。低温でゆっくり発酵しクリーンな麦芽風味を引き出す。", "ラガー酵母（低温発酵）": "0〜10℃の低温で発酵するラガー酵母。クリーンでスッキリした味わいを生み出す。上面発酵のエールとは対照的。", "ラガー酵母（高アルコール耐性）": "高アルコール環境でも活発に発酵できるラガー酵母。ボック・ドッペルボックなどの強いラガーに使用。", "ロンドンエール酵母（低フロキュレーション）": "液中に浮遊しやすい性質のロンドン産エール酵母。ヘイジーIPAの特徴的な濁りを作り出す。", "アイリッシュエール酵母": "アイルランド発祥のエール酵母。ドライでクリーンな特性を持ち、ドライスタウトの鋭い後味の源。", "ヴァイツェン専用酵母（高エステル産生）": "バナナ様エステルとクローブ様フェノールを同時に産生する特殊酵母。発酵温度でバナナ・クローブのバランスが変わる。", "ベルジャンエール酵母（フルーティー高産生）": "フルーティーなエステルを多産生するベルギー酵母。トリペル・クアドルペルに使われ複雑な香りを生む。", "ベルギーホワイト酵母": "フルーティーなエステルと独特のスパイシー感を生む酵母。ウィットビアの爽やかで複雑な香りの源。", "セゾン酵母（高温耐性）": "30℃以上でも活発に発酵できる特殊酵母。高温で発酵するほどスパイシーなエステルを多く生む。", "ケルシュ酵母（一部）": "ドイツ・ケルン発祥の酵母。エール酵母だが低温発酵させるとラガーに近いクリーンな味わいを出す。", "ケルシュ酵母": "ドイツ・ケルン発祥の酵母。エール酵母だが低温発酵させるとラガーに近いクリーンな味わいを出す。", "ラクトバチルス": "乳酸菌の一種。乳酸を産生しビールに爽やかな酸味を与える。サワービールの酸みの主な原因菌。", "ブレタノマイセス（一部）": "野生酵母の一種（通称ブレット）。馬小屋・革・スパイスのような独特の香りを生み出す個性派酵母。", "ブレタノマイセス": "野生酵母の一種（通称ブレット）。馬小屋・革・スパイスのような独特の香りを生み出す個性派酵母。", "小麦ビール酵母": "小麦ビール用の酵母。フルーティーなエステルを生み出し、ゴーゼの柔らかな香りの基盤を作る。", "ドライホッピング": "発酵後にホップをタンクに直投入する技法。苦みを増やさず香りだけを最大限に引き出す。", "ドライホッピング（少量）": "発酵後に少量のホップを投入する技法。フレッシュなホップ香を控えめに付与する。", "ドライホッピング（高量）": "通常より大量のホップを発酵後に投入する技法。強烈なホップアロマを生み出す。セッションIPAに多用。", "大量ドライホッピング": "非常に大量のホップを発酵後に投入する技法。ヘイジーIPAのジューシーな香りの秘密。", "コールドサイドホッピング": "低温でホップを投入する技法。より繊細なアロマを保ちながらホップの香りを抽出できる。", "上面発酵": "エール酵母が液面付近で発酵するスタイル。18〜24℃の温度帯で発酵し、フルーティーな香りを生む。", "下面発酵": "ラガー酵母が発酵タンクの底部で活動するスタイル。低温（0〜10℃）でクリーンで爽快な味わいを生む。", "ラグリング": "ドイツ語で「貯酒」。0〜4℃の低温で数週間〜数ヶ月熟成させる技法。まろやかでクリーンな仕上がりに。", "長期ラグリング（3〜6ヶ月）": "ボック系に行う長期低温熟成。3〜6ヶ月かけてゆっくり熟成させ、濃厚で丸みのある風味を作る。", "長期熟成": "完成したビールを数ヶ月〜数年間熟成させる技法。複雑な風味の発達と角が取れた丸みのある味わいに。", "高比重醸造": "通常より多くの麦芽を使って糖分を高め、高アルコールビールを醸造する手法。強い酵母が必要。", "無濾過": "酵母やたんぱく質を取り除かずそのまま仕上げる技法。白濁した見た目とフルーティーな風味が残る。", "自然発酵": "空気中の野生酵母・乳酸菌を利用して発酵させる伝統的技法。ランビック・グーズに使われる。", "ケトルサワーリング": "煮沸前の麦汁に乳酸菌を加えて意図的に酸化させる現代技法。短時間で安定した酸味を作れる。", "塩添加": "ゴーゼの特徴的な塩味を生む添加物。塩化ナトリウムがビールに穏やかな塩味とミネラル感を加える。", "コリアンダー添加": "コリアンダーシード（種）をビールに加えるスパイス添加。シトラス系の香りとスパイス感を付与する。", "オレンジピール・コリアンダー添加": "クラソー島産の乾燥オレンジ皮とコリアンダーシードを加える技法。ウィットビアの特徴的な香りの源。", "オートミール添加（全麦芽比10〜25%）": "燕麦（えんばく）を麦芽の10〜25%使用する技法。β-グルカンがビールにクリーミーなボディを与える。", "乳糖（ラクトース）添加": "酵母が発酵できない乳糖を加える技法。残糖として甘みとボディ感を付与。ミルクスタウトの甘さの源。", "低温発酵（ラガー酵母使用）": "ラガー酵母を使い10℃以下で発酵させる技法。クリアでスッキリしたビールに仕上がる。", "高速ラグリング": "通常より短期間（1〜2週間）で行う低温熟成。コールドIPAのフレッシュな風味を保ちながら清澄させる。", "低酸化醸造": "酸素との接触を最小限にして醸造する技法。ヘイジーIPAのデリケートなホップアロマを酸化から守る。", "低残糖発酵": "酵母が糖をしっかり食べ切ることでドライなフィニッシュを生む醸造手法。キレのある飲み口の決め手。", "焙煎麦芽（控えめ）": "スタウトほど深く焙煎しない麦芽を使用。黒みがかった色と穏やかなロースト香を出しながら苦みは控えめ。", "砂糖添加（ベルジャンカンジュシュガー）": "半精製の砂糖を加える技法。酵母がよく発酵し独特のフルーティーさと高アルコールを生む。", "瓶内二次発酵": "出荷前に糖を加えて瓶内で再発酵させる技法。追加炭酸と複雑さが生まれる。ベルジャンビールの伝統。", "バーボン/ウイスキーバレル熟成": "バーボンやウイスキーの樽でビールを熟成させる技法。バニラ・キャラメル・オーク・アルコール香が移る。", "大量副原料添加（カカオ・バニラ・コーヒー等）": "大量の副原料を加えてデザート系の風味を作る技法。パストリースタウトの甘く複雑な風味の源。", "脱苦化ダークモルト使用": "ロースト麦芽を脱穀して苦みを除いたもの。黒色は出るがコーヒー的な苦みを抑えられる。ブラックIPAに使用。", "チョコレートモルト": "高温で焙煎した麦芽。チョコレートやコーヒーのフレーバーをビールにもたらす。実際にチョコは使わない。", "クリスタルモルト": "麦芽を糖化させてから焙煎した特殊麦芽。キャラメルや甘みをビールに加える役割。", "ロースト大麦": "麦芽化せずに焙煎した大麦。黒いコーヒー・ビター感を生み出す原料でスタウトの特徴を決める素材。", "デコクションマッシュ（伝統的手法）": "麦汁の一部を取り出して煮沸し戻す昔ながらの技法。麦芽の旨みと色を引き出すドイツ伝統の醸造法。", "ナイトロ仕上げ（一部）": "窒素ガスを使ってサーブする技法。細かな泡とまろやかなマウスフィールが生まれる。ギネスが有名。", "バレル熟成": "ウイスキーやワインのバレル（樽）でビールを熟成させる技法。樽由来のバニラ・オーク・アルコール感が移る。"};
+
+const STYLES = {
+  pale_ale:{
+    name:"ペールエール",full:"ペールエール（Pale Ale）",badge:"バランス系",icon:"🌼",
+    desc:"クラフトビール入門として最適なスタイル。柑橘系ホップの爽やかな香りと穏やかな苦み、軽やかなモルトの甘みが絶妙なバランス。飲みやすくて奥深い。",
+    ibu:30,ibu_range:"25〜40 IBU",ibu_max:100,
+    abv:"4.5〜5.5%",abv_num:5.0,body:"ライト〜ミディアム",finish:"クリーン・ほろ苦",
+    exclusions:['bitter'],
+    hops:["Cascade","Centennial","Citra","Amarillo"],
+    yeast:["アメリカンエール酵母"],
+    brewing:["ドライホッピング（少量）","シングルインフュージョンマッシュ"],
+    pairings:[
+      {food:"グリルチキン",reason:"柑橘系ホップがチキンの旨みを引き立て"},
+      {food:"フィッシュ＆チップス",reason:"英国発祥ペアリングの王道"},
+      {food:"ハンバーガー",reason:"ホップの苦みがソースの脂をリセット"},
+      {food:"ピザ（マルゲリータ）",reason:"トマトと柑橘香の相性抜群"},
+      {food:"塩ゆで枝豆",reason:"軽い苦みとのシンプルな組み合わせ"},
+    ],
+    tags:["柑橘香","バランス良い","飲みやすい","入門向け"],
+    matches:{味わい:80,食事:85,ホップ:65,モルト:55},
+    next:["ipa","hazy","amber"],
+    nextReasons:{"ipa":"苦みをもっと強くしたいなら","hazy":"ジューシーさを極めるなら","amber":"モルト感を加えたいなら"},
+    breweries:[
+      {flag:"🇺🇸",name:"Sierra Nevada",beer:"Pale Ale",country:"アメリカ",note:"1980年創業・クラフトペールエールの教科書"},
+      {flag:"🇬🇧",name:"Fuller's",beer:"London Pride",country:"イギリス",note:"英国を代表するアンバー寄りのペールエール"},
+      {flag:"🇯🇵",name:"ヤッホーブルーイング",beer:"水曜日のネコ",country:"日本",note:"柑橘とコリアンダーが爽やかなベルジャン風"},
+      {flag:"🇦🇺",name:"Little Creatures",beer:"Pale Ale",country:"オーストラリア",note:"南半球ホップの爽やかさが光るオージークラフト"},
+    ],
+    scores:{malt:4,hop:6,sweet:4,fsrc:3},
+    tips:{
+      "Cascade":"アメリカ産の定番ホップ。グレープフルーツ・柑橘・花のような香りが特徴。クラフトビール革命を牽引した品種。",
+      "シングルインフュージョンマッシュ":"一定温度で麦芽を糖化させる最もシンプルな醸造手法。クリーンで安定した麦汁を作れます。",
+    }
+  },
+  ipa:{
+    name:"IPA",full:"IPA（India Pale Ale）",badge:"ホップ爆弾",icon:"🌿",
+    desc:"シトラスや松のような香りが際立つ、クラフトビールの代名詞。強めの苦みとアロマが特徴で、ビールファンに最も愛されるスタイル。",
+    ibu:55,ibu_range:"40〜70 IBU",ibu_max:100,
+    abv:"5.5〜7.5%",abv_num:6.5,body:"ミディアム〜ライト",finish:"ドライ〜クリスプ",
+    exclusions:['bitter'],
+    hops:["Citra","Cascade","Mosaic","Simcoe"],
+    yeast:["アメリカンエール酵母"],
+    brewing:["ドライホッピング","コールドサイドホッピング"],
+    pairings:[
+      {food:"スパイシーカレー",reason:"苦みがスパイスの辛みをやわらげる"},
+      {food:"グリルチキン",reason:"ホップ香がハーブのような役割を果たす"},
+      {food:"ハンバーガー",reason:"強い苦みが脂っこさをリセット"},
+      {food:"ブルーチーズ",reason:"強い個性同士の対比が面白い"},
+      {food:"タコス",reason:"シトラス香がサルサと共鳴"},
+    ],
+    tags:["ホップ香豊か","苦み強め","シトラス","トロピカル"],
+    matches:{味わい:90,食事:75,ホップ:98,モルト:40},
+    next:["hazy","wcipa","saison"],
+    nextReasons:{"hazy":"苦みを残しつつ飲みやすく","wcipa":"よりシャープで切れ味鋭く","saison":"複雑さと爽快感をプラス"},
+    breweries:[
+      {flag:"🇺🇸",name:"Sierra Nevada",beer:"Torpedo Extra IPA",country:"アメリカ",note:"クラフトIPA界の教科書的存在"},
+      {flag:"🇬🇧",name:"BrewDog",beer:"Punk IPA",country:"イギリス",note:"クラフト革命を象徴する一本"},
+      {flag:"🇯🇵",name:"ヤッホーブルーイング",beer:"よなよなエール",country:"日本",note:"国内クラフトの先駆者"},
+      {flag:"🇳🇿",name:"Garage Project",beer:"Pernicious Weed",country:"ニュージーランド",note:"南半球ホップの個性が光る"},
+    ],
+    scores:{malt:3,hop:8,sweet:3,fsrc:2},
+    tips:{
+      "ドライホッピング":"発酵後にホップを直接タンクに投入する技法。苦みを増やさず香りだけを最大限に引き出します。",
+      "コールドサイドホッピング":"低温で行うホッピング。より繊細なアロマを保ちながらホップの香りを抽出できます。",
+      "Citra":"南半球産のスーパーホップ。マンゴー・ライム・パッションフルーツのような強烈なトロピカル香が特徴。",
+      "Mosaic":"複雑なアロマを持つ多目的ホップ。ブルーベリー・松・柑橘など多彩な香りを一本で表現できます。",
+    }
+  },
+  wcipa:{
+    name:"ウエストコーストIPA",full:"ウエストコーストIPA（West Coast IPA）",badge:"クリア苦み",icon:"🏄",
+    desc:"カリフォルニア発のシャープでクリアなIPA。しっかりした苦みと松・シトラスの香り、クリスプなフィニッシュが特徴。ヘイジーとは対照的に透明で切れ味鋭い。",
+    ibu:60,ibu_range:"50〜75 IBU",ibu_max:100,
+    abv:"6.0〜8.0%",abv_num:7.0,body:"ミディアム",finish:"ドライ・シャープ",
+    exclusions:['bitter'],
+    hops:["Simcoe","Centennial","Chinook","Amarillo"],
+    yeast:["アメリカンエール酵母（高フロキュレーション）"],
+    brewing:["乾燥ホッピング（ウィペール）","徹底した清澄化","低残糖発酵"],
+    pairings:[
+      {food:"カリフォルニアロール",reason:"爽快な苦みと魚介の旨みのバランス"},
+      {food:"グリルサーモン",reason:"ホップの松香がサーモンの脂に合う"},
+      {food:"バッファローウィング",reason:"辛みとホップ苦みの相乗効果"},
+      {food:"アボカドトースト",reason:"苦みがクリーミーな脂肪分をリセット"},
+      {food:"スパイシーポテト",reason:"キレのある苦みが塩辛さを引き締める"},
+    ],
+    tags:["クリア","苦み強め","松の香り","シャープ"],
+    matches:{味わい:85,食事:72,ホップ:95,モルト:35},
+    next:["ipa","dipa","pale_ale"],
+    nextReasons:{"ipa":"スタンダードなホップ感に戻るなら","dipa":"さらに強烈にしたいなら","pale_ale":"苦みを抑えて飲みやすく"},
+    breweries:[
+      {flag:"🇺🇸",name:"Ballast Point",beer:"Sculpin IPA",country:"アメリカ",note:"WCIPA復権の立役者・アプリコット香が爽快"},
+      {flag:"🇺🇸",name:"Firestone Walker",beer:"Union Jack IPA",country:"アメリカ",note:"カリフォルニアの名門・バランスの極致"},
+      {flag:"🇯🇵",name:"West Coast Brewing",beer:"West Coast IPA",country:"日本",note:"静岡発・名前通りWCIPAに特化した実力派"},
+      {flag:"🇬🇧",name:"Beavertown",beer:"Gamma Ray",country:"イギリス",note:"ロンドン発・アメリカンホップを英国解釈"},
+    ],
+    scores:{malt:2,hop:9,sweet:2,fsrc:1},
+    tips:{
+      "高フロキュレーション":"酵母が発酵後に素早く沈殿する性質。これによりビールがクリアになります。ヘイジーIPAとは逆の特性。",
+      "Simcoe":"西海岸産の人気ホップ。松・柑橘・土のような複雑なアロマ。苦みも強く、WCIPAを代表する品種のひとつ。",
+      "低残糖発酵":"酵母が糖をしっかり食べ切ることでドライなフィニッシュを生む醸造手法。キレのある飲み口の決め手。",
+    }
+  },
+  hazy:{
+    name:"ヘイジーIPA",full:"ヘイジーIPA（NEIPA）",badge:"ジューシー",icon:"🍊",
+    desc:"ニューイングランド発のスタイル。白濁した見た目とトロピカルフルーツのような香りが魅力。苦みが柔らかく、ジューシーな飲み口で近年最も人気急上昇中。",
+    ibu:35,ibu_range:"30〜60 IBU（体感穏やか）",ibu_max:100,
+    abv:"5.5〜8.0%",abv_num:6.5,body:"ミディアム〜フル",finish:"まろやか・ジューシー",
+    exclusions:['high_abv'],
+    hops:["Citra","Galaxy","Mosaic","El Dorado"],
+    yeast:["ロンドンエール酵母（低フロキュレーション）"],
+    brewing:["大量ドライホッピング","低酸化醸造","無濾過"],
+    pairings:[
+      {food:"マンゴーサルサ",reason:"トロピカルホップとマンゴーが共鳴"},
+      {food:"タコス（チキン）",reason:"ジューシーな味わいがエスニックに合う"},
+      {food:"エビのグリル",reason:"ホップのフルーツ香が甲殻類を引き立てる"},
+      {food:"クリーミーパスタ",reason:"まろやかな飲み口がクリームソースと調和"},
+      {food:"フルーツタルト",reason:"ホップの甘い香りとフルーツが共鳴"},
+    ],
+    tags:["トロピカル","ジューシー","白濁","まろやか苦み"],
+    matches:{味わい:92,食事:72,ホップ:88,モルト:55},
+    next:["ipa","wcipa","sour"],
+    nextReasons:{"ipa":"苦みを強めたいとき","wcipa":"クリアで鋭い苦みへ","sour":"酸味で新境地へ"},
+    breweries:[
+      {flag:"🇺🇸",name:"Tree House Brewing",beer:"Julius",country:"アメリカ",note:"ヘイジーIPAの聖地的ブルワリー"},
+      {flag:"🇺🇸",name:"The Alchemist",beer:"Heady Topper",country:"アメリカ",note:"NEIPAブームの火付け役"},
+      {flag:"🇯🇵",name:"West Coast Brewing",beer:"Overtime",country:"日本",note:"静岡発・国内トップクラスのヘイジー"},
+      {flag:"🇦🇺",name:"Balter Brewing",beer:"XPA",country:"オーストラリア",note:"南半球ホップの爽やかさが光る"},
+    ],
+    scores:{malt:4,hop:7,sweet:6,fsrc:4},
+    tips:{
+      "低フロキュレーション":"酵母が液中に浮遊したままになる性質。これがヘイジーの特徴的な濁りを作り出します。",
+      "Galaxy":"オーストラリア産のスタークロップホップ。パッションフルーツ・桃・柑橘の香りが強烈でNEIPAに多用。",
+      "El Dorado":"アメリカ産の高アルファホップ。スイカ・梨・トロピカルフルーツのような甘い香りが特徴。",
+    }
+  },
+  session_ipa:{
+    name:"セッションIPA",full:"セッションIPA（Session IPA）",badge:"軽快ホップ",icon:"🌿",
+    desc:"IPAの華やかなホップ香を持ちながらアルコールを4%台に抑えたスタイル。たくさん飲んでも酔いにくく、ホップ好きが長時間楽しめる。",
+    ibu:35,ibu_range:"30〜50 IBU",ibu_max:100,
+    abv:"3.5〜4.5%",abv_num:4.0,body:"ライト",finish:"クリスプ・ホップ余韻",
+    exclusions:['light'],
+    hops:["Citra","Mosaic","Centennial"],
+    yeast:["アメリカンエール酵母"],
+    brewing:["ドライホッピング（高量）","低残糖発酵"],
+    pairings:[
+      {food:"ポテトチップス",reason:"軽い苦みと塩気の組み合わせが最高"},
+      {food:"枝豆",reason:"低アルコールで何杯でも合わせられる"},
+      {food:"ライトサラダ",reason:"爽快な飲み口が軽い料理と調和"},
+      {food:"白身魚のフライ",reason:"軽いボディが繊細な魚を邪魔しない"},
+      {food:"ピタパン＋フムス",reason:"ホップ香が地中海料理と好相性"},
+    ],
+    tags:["低アルコール","ホップ香","飲みやすい","セッション向け"],
+    matches:{味わい:78,食事:80,ホップ:80,モルト:35},
+    next:["pale_ale","hazy","pilsner"],
+    nextReasons:{"pale_ale":"IPAより穏やかなホップバランスへ","hazy":"ジューシーさを加えるなら","pilsner":"さらに軽くクリーンにするなら"},
+    breweries:[
+      {flag:"🇺🇸",name:"Founders Brewing",beer:"All Day IPA",country:"アメリカ",note:"セッションIPAの定番・一日中飲める軽さ"},
+      {flag:"🇬🇧",name:"BrewDog",beer:"Nanny State",country:"イギリス",note:"0.5%のノンアルコール版も展開する先駆者"},
+      {flag:"🇯🇵",name:"CRAFT X",beer:"Session IPA",country:"日本",note:"日本発のセッションIPA新鋭"},
+      {flag:"🇩🇰",name:"Mikkeller",beer:"Running Club Session IPA",country:"デンマーク",note:"ランナー向けに開発されたセッション特化版"},
+    ],
+    scores:{malt:3,hop:6,sweet:4,fsrc:3},
+    tips:{
+      "セッションビール":"ABV 4.5%以下の低アルコールビールの総称。英国のパブで長時間（セッション）飲み続けられることが語源。",
+    }
+  },
+  dipa:{
+    name:"ダブルIPA",full:"ダブル/インペリアルIPA（Double IPA）",badge:"ホップ爆弾MAX",icon:"💥",
+    desc:"通常IPAの2倍のホップと高アルコール。圧倒的なホップの香りと苦みが特徴。アルコールは7〜10%超に達するものも。ホップマニアの究極系。",
+    ibu:80,ibu_range:"65〜100+ IBU",ibu_max:100,
+    abv:"7.5〜10%+",abv_num:8.5,body:"ミディアム〜フル",finish:"強烈・パンチ",
+    exclusions:['bitter','high_abv'],
+    hops:["Simcoe","Citra","Chinook","Columbus"],
+    yeast:["アメリカンエール酵母（高アルコール耐性）"],
+    brewing:["超大量ホッピング","高比重醸造","バーボンバレル熟成（一部）"],
+    pairings:[
+      {food:"ブルーチーズ",reason:"強烈な個性同士が互いを高め合う"},
+      {food:"スパイシーバーガー",reason:"圧倒的な苦みが辛みをコントロール"},
+      {food:"スモークBBQリブ",reason:"ホップ香がスモーキーな肉と相性抜群"},
+      {food:"チェダーチーズ（熟成）",reason:"濃厚チーズとの正面対決"},
+      {food:"チョコレートブラウニー",reason:"高アルコールがデザートの甘さと調和"},
+    ],
+    tags:["超苦み","高アルコール","パンチ","ホップマニア向け"],
+    matches:{味わい:80,食事:65,ホップ:100,モルト:50},
+    next:["ipa","wcipa","barleywine"],
+    nextReasons:{"ipa":"少し落ち着いたホップ感へ","wcipa":"苦みはキープしてクリアに","barleywine":"ホップよりモルト重視に転換"},
+    breweries:[
+      {flag:"🇺🇸",name:"Russian River Brewing",beer:"Pliny the Elder",country:"アメリカ",note:"ダブルIPAの最高峰・入手困難な伝説の一本"},
+      {flag:"🇺🇸",name:"Dogfish Head",beer:"90 Minute IPA",country:"アメリカ",note:"90分間ホップを投入し続けるユニークな醸造法"},
+      {flag:"🇯🇵",name:"箕面ビール",beer:"W-IPA",country:"日本",note:"大阪発・国産ダブルIPAの実力派"},
+      {flag:"🇩🇰",name:"Mikkeller",beer:"1000 IBU",country:"デンマーク",note:"極限のホップを追求したコンセプトビール"},
+    ],
+    scores:{malt:3,hop:10,sweet:3,fsrc:2},
+    tips:{
+      "高比重醸造":"通常より多くの麦芽を使って糖分を高め、高アルコールビールを醸造する手法。発酵に強い酵母が必要。",
+      "Columbus":"別名CTZホップ。強烈な苦みと土・松・ハーブ系のアロマ。ダブルIPAのベースホップとして定番。",
+    }
+  },
+  cold_ipa:{
+    name:"コールドIPA",full:"コールドIPA（Cold IPA）",badge:"爽快×ホップ",icon:"🧊",
+    desc:"ラガー酵母を使った低温発酵とIPA級のホップ使用量を組み合わせた革新的スタイル。ラガーのクリアなキレとIPAのホップ香が融合した最先端ビール。",
+    ibu:50,ibu_range:"40〜65 IBU",ibu_max:100,
+    abv:"5.5〜7.5%",abv_num:6.5,body:"ライト〜ミディアム",finish:"クリスプ×ホップ",
+    exclusions:['bitter'],
+    hops:["Citra","Mosaic","Galaxy","Strata"],
+    yeast:["ラガー酵母（低温発酵）","ケルシュ酵母（一部）"],
+    brewing:["低温発酵（ラガー酵母使用）","大量ドライホッピング","高速ラグリング"],
+    pairings:[
+      {food:"から揚げ",reason:"クリスプな飲み口が揚げ物の油をリセット"},
+      {food:"餃子",reason:"ラガーのキレとIPA香が中華料理にフィット"},
+      {food:"エビフライ",reason:"軽快な炭酸とホップ香が揚げ物に合う"},
+      {food:"チキンシーザーサラダ",reason:"すっきりした後味が野菜と合う"},
+      {food:"ライトピザ",reason:"ラガーとIPA両方の相性を活かせる"},
+    ],
+    tags:["革新的","クリア","ホップ香","ラガーの爽快さ"],
+    matches:{味わい:82,食事:80,ホップ:85,モルト:40},
+    next:["wcipa","pilsner","hazy"],
+    nextReasons:{"wcipa":"さらにシャープな苦みへ","pilsner":"ラガー純粋主義へ","hazy":"白濁まろやかへ転換"},
+    breweries:[
+      {flag:"🇺🇸",name:"Wayfinder Beer",beer:"Relapse Cold IPA",country:"アメリカ",note:"コールドIPAの生みの親・ポートランド発祥"},
+      {flag:"🇯🇵",name:"キリンビール",beer:"SPRING VALLEY 豊潤〈496〉",country:"日本",note:"大手による本格クラフト路線・クリアで豊か"},
+      {flag:"🇩🇰",name:"Mikkeller",beer:"Cold IPA",country:"デンマーク",note:"最先端スタイルにいち早く参入したコペン発"},
+      {flag:"🇳🇿",name:"Behemoth Brewing",beer:"Cold IPA",country:"ニュージーランド",note:"南半球ホップとコールドIPAの融合"},
+    ],
+    scores:{malt:2,hop:7,sweet:3,fsrc:2},
+    tips:{
+      "ケルシュ酵母":"ドイツ・ケルン発祥の酵母。エール酵母だが低温で発酵させることでラガーに近いクリーンな味わいを出す。",
+      "Strata":"ホワイトグレープフルーツ・パイン・トロピカルのアロマを持つ新世代ホップ。コールドIPAとの相性が良い。",
+    }
+  },
+  black_ipa:{
+    name:"ブラックIPA",full:"ブラックIPA（Black IPA）",badge:"黒×ホップ",icon:"🌑",
+    desc:"見た目は黒いがスタウトのようなロースト感は控えめで、IPAのホップ香が主役。ダークモルトのわずかな深みとホップアロマの個性的な組み合わせ。",
+    ibu:55,ibu_range:"50〜70 IBU",ibu_max:100,
+    abv:"6.0〜8.5%",abv_num:7.0,body:"ミディアム",finish:"ドライ×ロースト香",
+    exclusions:['bitter','dark'],
+    hops:["Simcoe","Columbus","Centennial","Warrior"],
+    yeast:["アメリカンエール酵母"],
+    brewing:["脱苦化ダークモルト使用","ドライホッピング"],
+    pairings:[
+      {food:"ダークチョコレート",reason:"ロースト香がチョコと共鳴しホップが引き締める"},
+      {food:"スモークチーズ",reason:"燻製風味とロースト麦芽の相乗効果"},
+      {food:"黒胡椒ステーキ",reason:"スパイスとホップの苦みが力強く調和"},
+      {food:"コーヒーケーキ",reason:"コーヒー風味とロースト感がシンクロ"},
+      {food:"うなぎの蒲焼き",reason:"醤油・焦げ香とダークモルトの不思議なペアリング"},
+    ],
+    tags:["黒色","ホップ主役","ロースト控えめ","個性的"],
+    matches:{味わい:75,食事:70,ホップ:88,モルト:75},
+    next:["ipa","stout","porter"],
+    nextReasons:{"ipa":"黒みをなくしてホップ純粋に","stout":"ロースト感を強くしたいなら","porter":"甘みと黒みのバランスへ"},
+    breweries:[
+      {flag:"🇺🇸",name:"Deschutes Brewery",beer:"Hop in the Dark",country:"アメリカ",note:"ブラックIPAの有名銘柄・ホップ香が鮮烈"},
+      {flag:"🇬🇧",name:"BrewDog",beer:"Hardcore IPA（Dark ver.）",country:"イギリス",note:"英国クラフトのブラックIPA解釈"},
+      {flag:"🇯🇵",name:"ベアードビール",beer:"Kurofune Porter（ホップ強化版）",country:"日本",note:"静岡発・和のダークホッピースタイル"},
+      {flag:"🇺🇸",name:"21st Amendment",beer:"Back in Black",country:"アメリカ",note:"缶入りブラックIPAの先駆的銘柄"},
+    ],
+    scores:{malt:5,hop:8,sweet:3,fsrc:2},
+    tips:{
+      "脱苦化ダークモルト":"Dehusked/Sinamar等のロースト麦芽を脱穀して苦みを除いたもの。色は出るがコーヒー的な苦みを抑えられる。",
+      "Warrior":"苦み付けに使われる高アルファ酸ホップ。クリーンな苦みが特徴で、ブラックIPAのベースホップとして活用される。",
+    }
+  },
+  pilsner:{
+    name:"クラフトピルスナー",full:"クラフトピルスナー",badge:"クリスプ",icon:"🥂",
+    desc:"伝統的なピルスナーをクラフト的に昇華。ノーブルホップのスパイシーさとクリーンな麦芽感。シンプルながら奥深い、飲み飽きないスタイル。",
+    ibu:30,ibu_range:"25〜45 IBU",ibu_max:100,
+    abv:"4.5〜5.5%",abv_num:5.0,body:"ライト",finish:"クリスプ・クリーン",
+    exclusions:['light'],
+    hops:["Saaz","Hallertau","Tettnang"],
+    yeast:["ラガー酵母（低温発酵）"],
+    brewing:["下面発酵","ラグリング（低温熟成）"],
+    pairings:[
+      {food:"魚のフライ",reason:"クリスプな後味が揚げ衣の油を洗い流す"},
+      {food:"エビの塩焼き",reason:"クリーンな味わいが素材の風味を生かす"},
+      {food:"チキンサラダ",reason:"さっぱりした飲み口が軽い料理に合う"},
+      {food:"刺身（淡白な魚）",reason:"ノーブルホップがわさびと調和"},
+      {food:"クリームソースパスタ",reason:"キレのある後味がクリームをリフレッシュ"},
+    ],
+    tags:["クリーン","爽快","ノーブルホップ","スッキリ"],
+    matches:{味わい:72,食事:80,ホップ:60,モルト:50},
+    next:["helles","witbier","session_ipa"],
+    nextReasons:{"helles":"さらに穏やかで麦芽感を感じるなら","witbier":"白濁系でスパイスを加えるなら","session_ipa":"ホップ感を加えたいなら"},
+    breweries:[
+      {flag:"🇨🇿",name:"Pilsner Urquell",beer:"Pilsner Urquell",country:"チェコ",note:"ピルスナーの元祖・1842年から続く"},
+      {flag:"🇩🇰",name:"Mikkeller",beer:"Drink'in the Sun",country:"デンマーク",note:"セッションスタイルのクラフト版"},
+      {flag:"🇯🇵",name:"南信州ビール",beer:"アップルホップ",country:"日本",note:"長野産素材を活かした爽快なクラフト"},
+      {flag:"🇩🇪",name:"Rothaus",beer:"Tannenzäpfle",country:"ドイツ",note:"黒い森の名水で醸す伝統ラガー"},
+    ],
+    scores:{malt:4,hop:5,sweet:3,fsrc:1},
+    tips:{
+      "Saaz":"チェコ産のノーブルホップ。スパイシー・ハーブ・フローラルな香り。ピルスナーの個性を決定づける品種。",
+      "ラグリング":"ドイツ語で「貯酒」の意味。0〜4℃の低温で数週間〜数ヶ月熟成させる技法。まろやかでクリーンな仕上がりに。",
+      "下面発酵":"ラガー酵母が発酵タンクの底部で活動するスタイル。低温で発酵し、クリーンで爽快な味わいを生み出します。",
+    }
+  },
+  helles:{
+    name:"ヘレス",full:"ヘレス（Helles Lager）",badge:"麦芽の甘み",icon:"☀️",
+    desc:"バイエルン（ミュンヘン）発祥のペールラガー。ピルスナーより麦芽の旨みが前面に出て、ホップの苦みは控えめ。「ヘレス」はドイツ語で「明るい」の意。",
+    ibu:18,ibu_range:"12〜22 IBU",ibu_max:100,
+    abv:"4.5〜5.5%",abv_num:5.0,body:"ライト〜ミディアム",finish:"甘み・クリーン",
+    exclusions:['light'],
+    hops:["Hallertau","Tettnang","Spalt"],
+    yeast:["バイエルンラガー酵母"],
+    brewing:["下面発酵","長期ラグリング","デコクションマッシュ（伝統的手法）"],
+    pairings:[
+      {food:"ヴァイスヴルスト（白ソーセージ）",reason:"バイエルンの伝統コンビ・麦芽の甘みと肉汁が調和"},
+      {food:"プレッツェル",reason:"塩気と麦芽の甘みの黄金コンビ"},
+      {food:"鶏の唐揚げ",reason:"クリーンでやさしい味わいが揚げ物に合う"},
+      {food:"白身魚のムニエル",reason:"繊細な麦芽感が魚の風味を引き立てる"},
+      {food:"軽いチーズ（ゴーダ等）",reason:"やわらかな風味同士が穏やかに調和"},
+    ],
+    tags:["麦芽の旨み","やさしい甘み","クリーン","飲みやすい"],
+    matches:{味わい:70,食事:82,ホップ:35,モルト:72},
+    next:["pilsner","wheat","witbier"],
+    nextReasons:{"pilsner":"よりホップのキレを感じたいなら","wheat":"フルーティーさを加えるなら","witbier":"スパイス感も楽しみたいなら"},
+    breweries:[
+      {flag:"🇩🇪",name:"Augustiner-Bräu",beer:"Lagerbier Hell",country:"ドイツ",note:"ミュンヘン最古の醸造所・ヘレスの最高峰"},
+      {flag:"🇩🇪",name:"Hacker-Pschorr",beer:"München Gold",country:"ドイツ",note:"オクトーバーフェスト常連の名門ブルワリー"},
+      {flag:"🇯🇵",name:"馬車道ブルワリー",beer:"ヘレス",country:"日本",note:"神奈川発・本格バイエルン式ラガーを再現"},
+      {flag:"🇺🇸",name:"Jack's Abby Craft Lagers",beer:"House Lager",country:"アメリカ",note:"ラガー専門クラフトのシンプルで完成度高い一本"},
+    ],
+    scores:{malt:7,hop:3,sweet:5,fsrc:2},
+    tips:{
+      "デコクションマッシュ":"麦汁の一部を取り出して煮沸し、戻す昔ながらの技法。麦芽の旨みと色を引き出す伝統的なドイツの醸造法。",
+      "Hallertau":"バイエルン産のノーブルホップ。フローラル・ハーブ・スパイシーな香り。ヘレスやピルスナーに欠かせない品種。",
+    }
+  },
+  schwarzbier:{
+    name:"シュバルツビア",full:"シュバルツビア（Schwarzbier）",badge:"黒いラガー",icon:"🖤",
+    desc:"「黒ビール」の意のドイツ語だが、スタウトとは異なりラガー酵母を使用。ロースト感は控えめでクリーンでスッキリとした後味。軽やかな黒ビール。",
+    ibu:22,ibu_range:"18〜30 IBU",ibu_max:100,
+    abv:"4.0〜5.5%",abv_num:4.8,body:"ライト〜ミディアム",finish:"クリーン・すっきり",
+    exclusions:['dark'],
+    hops:["Hallertau","Tettnang"],
+    yeast:["ラガー酵母（低温発酵）"],
+    brewing:["下面発酵","焙煎麦芽（控えめ）","ラグリング"],
+    pairings:[
+      {food:"豚の角煮",reason:"甘辛いタレとロースト感の意外な調和"},
+      {food:"スモークサーモン",reason:"燻製と黒麦芽のロースト感が共鳴"},
+      {food:"ダークチョコ",reason:"控えめなロースト香とチョコが調和"},
+      {food:"鰻の蒲焼き",reason:"醤油の甘辛さと黒ビールの意外な相性"},
+      {food:"BBQソーセージ",reason:"焦げ目のロースト感とビールが一体化"},
+    ],
+    tags:["黒いラガー","ロースト控えめ","すっきり","ドイツ伝統"],
+    matches:{味わい:72,食事:78,ホップ:35,モルト:78},
+    next:["porter","stout","helles"],
+    nextReasons:{"porter":"甘みとロースト感を強めに","stout":"本格的なロースト感を求めるなら","helles":"黒みを落としてクリーンなラガーへ"},
+    breweries:[
+      {flag:"🇩🇪",name:"Köstritzer",beer:"Schwarzbier",country:"ドイツ",note:"シュバルツビアの本家・600年以上の歴史"},
+      {flag:"🇩🇪",name:"Kulmbacher",beer:"Mönchshof Schwarzbier",country:"ドイツ",note:"バイエルンの伝統を受け継ぐ黒ラガー"},
+      {flag:"🇯🇵",name:"サントリー",beer:"TOKYO CRAFT Dark",country:"日本",note:"日本の黒ビール市場を牽引するクラフト"},
+      {flag:"🇺🇸",name:"Sprecher Brewing",beer:"Black Bavarian",country:"アメリカ",note:"ドイツ伝統をアメリカで再現した名作"},
+    ],
+    scores:{malt:6,hop:3,sweet:4,fsrc:1},
+    tips:{
+      "焙煎麦芽（控えめ）":"スタウトほど深く焙煎しない麦芽を使用。コーヒー的な苦みを抑えながら、黒みがかった色と穏やかなロースト香を出す。",
+    }
+  },
+  bock:{
+    name:"ボック/ドッペルボック",full:"ボック / ドッペルボック（Bock / Doppelbock）",badge:"濃厚ラガー",icon:"🐐",
+    desc:"ドイツの高アルコールラガー。ボックはやや強め、ドッペルボックはさらに濃厚で「液体パン」とも呼ばれるリッチな麦芽感が特徴。冬に飲む伝統的な強ビール。",
+    ibu:27,ibu_range:"20〜35 IBU",ibu_max:100,
+    abv:"6.5〜10%",abv_num:7.5,body:"フル",finish:"甘みのある温もり",
+    exclusions:['high_abv'],
+    hops:["Hallertau","Tettnang","Hersbrucker"],
+    yeast:["ラガー酵母（高アルコール耐性）"],
+    brewing:["高比重醸造","長期ラグリング（3〜6ヶ月）","デコクションマッシュ"],
+    pairings:[
+      {food:"ローストポーク",reason:"濃厚な麦芽感が豚肉の脂をまろやかに包む"},
+      {food:"バイエルン風シュニッツェル",reason:"ドイツの伝統コンビ・ボリューム満点"},
+      {food:"クリームシチュー",reason:"甘みある麦芽感とクリームが調和"},
+      {food:"ダークチョコレートケーキ",reason:"リッチなモルト感がデザートと共鳴"},
+      {food:"ブルーチーズ",reason:"濃厚さ同士の力強い組み合わせ"},
+    ],
+    tags:["濃厚","高アルコール","麦芽甘み","ドイツ冬ビール"],
+    matches:{味わい:72,食事:82,ホップ:30,モルト:95},
+    next:["barleywine","schwarzbier","porter"],
+    nextReasons:{"barleywine":"さらに高アルコールでホップも加えたいなら","schwarzbier":"黒ラガー系でもっとクリーンに","porter":"エール系の甘いモルト感を試すなら"},
+    breweries:[
+      {flag:"🇩🇪",name:"Ayinger",beer:"Celebrator Doppelbock",country:"ドイツ",note:"山羊のラベルで有名・ドッペルボックの名作"},
+      {flag:"🇩🇪",name:"Paulaner",beer:"Salvator",country:"ドイツ",note:"ドッペルボックの元祖・修道院由来の歴史的銘柄"},
+      {flag:"🇩🇪",name:"Spaten",beer:"Optimator",country:"ドイツ",note:"ミュンヘン発・正統派ドッペルボック"},
+      {flag:"🇯🇵",name:"木内酒造",beer:"常陸野ネストビール ボック",country:"日本",note:"日本を代表するクラフトブルワリーのボック"},
+    ],
+    scores:{malt:9,hop:2,sweet:7,fsrc:6},
+    tips:{
+      "ドッペルボック":"「二重のボック」の意。アルコール7%以上のストロングラガー。修道院の断食期間に修道僧が「液体パン」として飲んでいた歴史がある。",
+      "Hersbrucker":"ドイツのバイエルン産ホップ。穏やかなハーブ・花・フルーティーな香り。ボック系のバランスに使われる品種。",
+    }
+  },
+  ipl:{
+    name:"IPL",full:"IPL（India Pale Lager）",badge:"ラガー×ホップ",icon:"🍃",
+    desc:"ラガー酵母の爽快さにIPA並みのホップを組み合わせた新世代スタイル。クリアで軽快なボディとトロピカルなホップ香が共存する、入門者にも飲みやすいホッピービール。",
+    ibu:45,ibu_range:"35〜55 IBU",ibu_max:100,
+    abv:"5.5〜7.0%",abv_num:6.0,body:"ライト〜ミディアム",finish:"クリスプ×ホップ余韻",
+    exclusions:['bitter'],
+    hops:["Citra","Mosaic","Hallertau Blanc","Mandarina Bavaria"],
+    yeast:["ラガー酵母","ケルシュ酵母"],
+    brewing:["下面発酵","ドライホッピング","ラグリング"],
+    pairings:[
+      {food:"寿司（ネタ色々）",reason:"クリアな飲み口がどのネタとも邪魔しない"},
+      {food:"天ぷら",reason:"軽快な炭酸とホップ香が揚げ物に合う"},
+      {food:"タコス",reason:"ラガーのキレとホップ香のダブル効果"},
+      {food:"チキンウィング",reason:"苦みが鶏の脂分をすっきりリセット"},
+      {food:"アボカドサラダ",reason:"トロピカルホップとアボカドの親和性"},
+    ],
+    tags:["ラガーの爽快さ","ホップ香","クリア","革新的"],
+    matches:{味わい:80,食事:82,ホップ:80,モルト:40},
+    next:["cold_ipa","pilsner","pale_ale"],
+    nextReasons:{"cold_ipa":"コールドIPAでさらに極めるなら","pilsner":"ホップを落としてクリーンに","pale_ale":"エール系のバランスへ"},
+    breweries:[
+      {flag:"🇺🇸",name:"Firestone Walker",beer:"Pivo Hoppy Pils",country:"アメリカ",note:"IPLの定番・クリアなボディとホップ香の完璧なバランス"},
+      {flag:"🇯🇵",name:"サッポロビール",beer:"HOKKAIDO BREWING Session Lager",country:"日本",note:"北海道産ホップを活かしたホッピーラガー"},
+      {flag:"🇩🇪",name:"Zwickl Kellerbier",beer:"Hopfen-Zwickl",country:"ドイツ",note:"ドイツ伝統スタイルのホッピー版"},
+      {flag:"🇸🇬",name:"Brewlander",beer:"Love Hoppy Lager",country:"シンガポール",note:"アジアのクラフト先進国シンガポールから"},
+    ],
+    scores:{malt:3,hop:7,sweet:3,fsrc:2},
+    tips:{
+      "Hallertau Blanc":"ドイツ産の新世代ホップ。白ブドウ・ライチ・パッションフルーツのようなホワイトワイン系の香りが特徴。",
+      "Mandarina Bavaria":"ドイツ産のフルーティーホップ。マンダリンオレンジのような柑橘香がラガーに爽やかさをプラス。",
+    }
+  },
+  stout:{
+    name:"スタウト",full:"スタウト（Stout）",badge:"ロースト",icon:"🖤",
+    desc:"ロースト麦芽のコーヒー・チョコレートフレーバーが主役。見た目は黒いが意外と飲みやすいものも多い。ドライスタウトからインペリアルまで幅広い。",
+    ibu:38,ibu_range:"25〜45 IBU",ibu_max:100,
+    abv:"4.0〜10%+",abv_num:5.5,body:"フル〜ミディアム",finish:"ドライ・ほろ苦い",
+    exclusions:['dark'],
+    hops:["East Kent Goldings","Fuggle"],
+    yeast:["アイリッシュエール酵母"],
+    brewing:["ロースト大麦","ナイトロ仕上げ（一部）"],
+    pairings:[
+      {food:"牡蠣（生）",reason:"アイルランドの伝統コンビ・磯の塩気とコーヒー苦みが調和"},
+      {food:"チョコレートケーキ",reason:"ロースト感とカカオが最高の組み合わせ"},
+      {food:"BBQリブ",reason:"スモーキーな焦げとロースト麦芽が共鳴"},
+      {food:"コーヒープリン",reason:"コーヒー風味同士の相乗効果"},
+      {food:"ブルーチーズ",reason:"濃厚な個性同士の対比が面白い"},
+    ],
+    tags:["コーヒー","チョコレート","ロースト","重厚"],
+    matches:{味わい:88,食事:85,ホップ:35,モルト:95},
+    next:["oatmeal_stout","porter","imperial_stout"],
+    nextReasons:{"oatmeal_stout":"なめらかでやわらかい口当たりへ","porter":"やや甘くしたいとき","imperial_stout":"究極の濃厚さを求めるなら"},
+    breweries:[
+      {flag:"🇮🇪",name:"Guinness",beer:"Draught Stout",country:"アイルランド",note:"スタウトの代名詞・250年以上の歴史"},
+      {flag:"🇺🇸",name:"Founders Brewing",beer:"Breakfast Stout",country:"アメリカ",note:"コーヒー・チョコ・オートミール使用の傑作"},
+      {flag:"🇯🇵",name:"馬車道ブルワリー",beer:"ブラック",country:"日本",note:"神奈川発・骨格しっかりの国産スタウト"},
+      {flag:"🇩🇰",name:"Mikkeller",beer:"Beer Geek Breakfast",country:"デンマーク",note:"コペンハーゲン発の革新的スタウト"},
+    ],
+    scores:{malt:7,hop:3,sweet:3,fsrc:1},
+    tips:{
+      "ロースト大麦":"麦芽化せずに焙煎した大麦。黒いコーヒー・ビター感を生み出す原料で、スタウトの特徴を決める素材。",
+      "ナイトロ":"窒素ガスを使ってサーブする技法。細かな泡とまろやかなマウスフィールが生まれます。ギネスが有名。",
+      "East Kent Goldings":"英国の伝統ホップ。ハニー・アース・スパイシーな香り。スタウトやポーターの風味の土台として定番。",
+    }
+  },
+  oatmeal_stout:{
+    name:"オートミールスタウト",full:"オートミールスタウト（Oatmeal Stout）",badge:"なめらかロースト",icon:"🥣",
+    desc:"オートミール（燕麦）を副原料に使ったスタウト。通常のスタウトより格段になめらかで口当たりがクリーミー。コーヒー・チョコの風味はそのままに飲みやすい。",
+    ibu:30,ibu_range:"25〜38 IBU",ibu_max:100,
+    abv:"4.5〜7.0%",abv_num:5.5,body:"ミディアム〜フル",finish:"クリーミー・ロースト",
+    exclusions:['dark'],
+    hops:["East Kent Goldings","Fuggle","Northern Brewer"],
+    yeast:["イングリッシュエール酵母"],
+    brewing:["オートミール添加（全麦芽比10〜25%）","低温発酵"],
+    pairings:[
+      {food:"チョコレートブラウニー",reason:"クリーミーなボディとチョコが完璧に融合"},
+      {food:"アイスクリーム（バニラ）",reason:"まろやかなビールとバニラの相乗効果"},
+      {food:"オートミールクッキー",reason:"素材が共通・優しい甘さが響き合う"},
+      {food:"ティラミス",reason:"コーヒー風味同士の豊かな調和"},
+      {food:"スモークチーズ",reason:"クリーミーな口当たりが燻製を包み込む"},
+    ],
+    tags:["クリーミー","なめらか","コーヒー","飲みやすいスタウト"],
+    matches:{味わい:82,食事:84,ホップ:30,モルト:90},
+    next:["stout","milk_stout","porter"],
+    nextReasons:{"stout":"よりドライで骨格のある黒ビールへ","milk_stout":"さらに甘くクリーミーにしたいなら","porter":"黒みを少し落として甘みをプラス"},
+    breweries:[
+      {flag:"🇬🇧",name:"Samuel Smith",beer:"Oatmeal Stout",country:"イギリス",note:"英国クラシック醸造所の最高峰オートミールスタウト"},
+      {flag:"🇺🇸",name:"Rogue Ales",beer:"Chocolate Stout",country:"アメリカ",note:"カカオとオートミールを組み合わせた贅沢仕様"},
+      {flag:"🇯🇵",name:"志賀高原ビール",beer:"暗いのは嫌いじゃない",country:"日本",note:"長野の清水で醸すクリーミースタウト"},
+      {flag:"🇮🇪",name:"Murphy's Irish Stout",beer:"Irish Stout",country:"アイルランド",note:"ギネスと並ぶアイリッシュスタウトの名品"},
+    ],
+    scores:{malt:7,hop:3,sweet:5,fsrc:3},
+    tips:{
+      "オートミール":"燕麦（えんばく）を製麦・粉砕したもの。β-グルカン（食物繊維）が豊富でビールにクリーミーなボディとシルクのような口当たりを与える。",
+    }
+  },
+  milk_stout:{
+    name:"ミルクスタウト",full:"ミルクスタウト（Milk Stout）",badge:"甘み×ロースト",icon:"🥛",
+    desc:"乳糖（ラクトース）を加えたスタウト。乳糖は酵母が分解できないため残糖として残り、独特の甘みとコクを生み出す。コーヒーラテのような風味。",
+    ibu:25,ibu_range:"20〜35 IBU",ibu_max:100,
+    abv:"4.0〜6.0%",abv_num:5.0,body:"フル",finish:"甘みのあるロースト",
+    exclusions:['dark'],
+    hops:["East Kent Goldings","Fuggle"],
+    yeast:["イングリッシュエール酵母"],
+    brewing:["乳糖（ラクトース）添加","低温熟成"],
+    pairings:[
+      {food:"チョコレートフォンデュ",reason:"甘みとチョコレートの最強タッグ"},
+      {food:"プリン（カラメル）",reason:"乳糖の甘みとカスタードが完璧に調和"},
+      {food:"ミルクチョコレート",reason:"同じ乳由来の甘さが響き合う"},
+      {food:"バニラアイス（フロート）",reason:"ミルクスタウト×アイスクリームは定番"},
+      {food:"チーズケーキ",reason:"クリーミーな甘みが濃厚チーズケーキとマッチ"},
+    ],
+    tags:["甘い","クリーミー","乳糖","ロースト"],
+    matches:{味わい:80,食事:82,ホップ:20,モルト:92},
+    next:["oatmeal_stout","pastry_stout","porter"],
+    nextReasons:{"oatmeal_stout":"甘みを控えてクリーミーさを保つなら","pastry_stout":"さらに甘くデザート全振りへ","porter":"甘みを落として飲みやすいロースト系へ"},
+    breweries:[
+      {flag:"🇺🇸",name:"Left Hand Brewing",beer:"Milk Stout Nitro",country:"アメリカ",note:"窒素ガス缶でクリーミーさを極めた傑作"},
+      {flag:"🇬🇧",name:"Mackeson",beer:"Milk Stout",country:"イギリス",note:"ミルクスタウトの元祖・1907年から続く歴史"},
+      {flag:"🇯🇵",name:"ヤッホーブルーイング",beer:"僕ビール君ビール",country:"日本",note:"国内スイーツ系スタウトの先駆者"},
+      {flag:"🇳🇿",name:"Renaissance Brewing",beer:"Stonecutter Scotch Ale",country:"ニュージーランド",note:"ミルクスタウト要素を持つリッチな甘系エール"},
+    ],
+    scores:{malt:7,hop:2,sweet:8,fsrc:5},
+    tips:{
+      "ラクトース":"乳糖。酵母はラクトースを発酵できないため、ビールに甘みが残る。ミルクスタウトとコーヒースタウトの甘さの秘密。",
+    }
+  },
+  imperial_stout:{
+    name:"インペリアルスタウト",full:"インペリアルスタウト（Imperial Stout）",badge:"超濃厚",icon:"👑",
+    desc:"ロシア皇帝エカテリーナ大帝のために醸造されたとされる超濃厚スタウト。アルコール8〜15%超、コーヒー・ダークチョコ・ドライフルーツが渾然一体。",
+    ibu:60,ibu_range:"50〜80 IBU",ibu_max:100,
+    abv:"8.0〜15%+",abv_num:11.0,body:"フル（最大）",finish:"長く複雑な余韻",
+    exclusions:['dark','high_abv'],
+    hops:["Magnum","Columbus","Warrior"],
+    yeast:["イングリッシュエール酵母（高アルコール耐性）"],
+    brewing:["高比重醸造","バーボン/ウイスキーバレル熟成","長期瓶内熟成"],
+    pairings:[
+      {food:"ダークチョコレート（85%以上）",reason:"究極のチョコ×スタウトペアリング"},
+      {food:"ブルーチーズ（ゴルゴンゾーラ）",reason:"濃厚な個性が互いを高め合う最強コンビ"},
+      {food:"フォアグラのポワレ",reason:"リッチな脂肪分にビールの複雑さが合う"},
+      {food:"ペカンパイ",reason:"ナッツの甘みとバーレルのバニラが共鳴"},
+      {food:"熟成チェダー",reason:"濃厚な塩気がビールの甘みとバランスを取る"},
+    ],
+    tags:["超濃厚","高アルコール","バーレル熟成","デザートビール"],
+    matches:{味わい:82,食事:75,ホップ:55,モルト:100},
+    next:["stout","barleywine","pastry_stout"],
+    nextReasons:{"stout":"少し飲みやすいスタウトへ","barleywine":"ホップ感を加えた高アルコールへ","pastry_stout":"さらに甘くデザート方向へ"},
+    breweries:[
+      {flag:"🇺🇸",name:"Goose Island Beer Co.",beer:"Bourbon County Brand Stout",country:"アメリカ",note:"バーボンバレルスタウトの最高峰・毎年争奪戦"},
+      {flag:"🇬🇧",name:"Thornbridge Brewery",beer:"Saint Petersburg",country:"イギリス",note:"インペリアルスタウト復興の英国代表"},
+      {flag:"🇷🇺",name:"Baltika",beer:"Baltika No.6 Porter",country:"ロシア",note:"バルチックポーターの伝統を現代に繋ぐ"},
+      {flag:"🇯🇵",name:"箕面ビール",beer:"インペリアルスタウト",country:"日本",note:"大阪発・日本最高峰クラスの超濃厚黒ビール"},
+    ],
+    scores:{malt:8,hop:4,sweet:6,fsrc:7},
+    tips:{
+      "バーボンバレル熟成":"バーボンウイスキーを熟成させた樽でビールを寝かせる技法。バニラ・キャラメル・オーク・ウイスキーの香りがビールに移ります。",
+      "Magnum":"ドイツ産の苦み専用ホップ。高アルファ酸で効率よく苦みを付与できる。インペリアルスタウトの苦みのベースとして活躍。",
+    }
+  },
+  pastry_stout:{
+    name:"パストリースタウト",full:"パストリースタウト（Pastry Stout）",badge:"スイーツ系",icon:"🍰",
+    desc:"チョコレート・バニラ・コーヒー・フルーツ・キャラメルなどを大量に添加した究極のデザートビール。ケーキやパフェのような甘さが特徴。飲む液体スイーツ。",
+    ibu:40,ibu_range:"30〜55 IBU",ibu_max:100,
+    abv:"7.0〜14%",abv_num:9.0,body:"フル",finish:"長く甘い余韻",
+    exclusions:['dark','high_abv'],
+    hops:["Columbus","Warrior"],
+    yeast:["イングリッシュエール酵母"],
+    brewing:["大量副原料添加（カカオ・バニラ・コーヒー等）","バレル熟成","乳糖添加"],
+    pairings:[
+      {food:"チョコレートケーキ（ガトーショコラ）",reason:"スイーツ×スイーツの究極ペアリング"},
+      {food:"バニラアイスクリーム",reason:"温かみのある甘みとアイスのコントラスト"},
+      {food:"クレームブリュレ",reason:"カラメルとビールの焦がし甘みが共鳴"},
+      {food:"チーズケーキ（ニューヨーク式）",reason:"濃厚な乳脂肪分と甘いビールが調和"},
+      {food:"そのまま食後酒として",reason:"1本でデザートが完結する満足感"},
+    ],
+    tags:["スイーツ系","超甘い","デザートビール","副原料多用"],
+    matches:{味わい:78,食事:65,ホップ:30,モルト:95},
+    next:["imperial_stout","milk_stout","barleywine"],
+    nextReasons:{"imperial_stout":"甘さを落として骨格を感じるなら","milk_stout":"甘みは残しつつ度数を落とすなら","barleywine":"甘さより複雑さへ"},
+    breweries:[
+      {flag:"🇺🇸",name:"Cigar City Brewing",beer:"Hunahpu's Imperial Stout",country:"アメリカ",note:"チョコ・バニラ・シナモン・チリ入りの究極スタウト"},
+      {flag:"🇺🇸",name:"FiftyFifty Brewing",beer:"Eclipse",country:"アメリカ",note:"バレル違いで毎年発売・パストリー系の金字塔"},
+      {flag:"🇸🇪",name:"Omnipollo",beer:"Noa Pecan Mud Cake",country:"スウェーデン",note:"ペカン・マッドケーキフレーバーの衝撃作"},
+      {flag:"🇯🇵",name:"Far Yeast Brewing",beer:"Kagua Rouge Barrel Aged",country:"日本",note:"山梨発・和の素材とバレル熟成の贅沢な一本"},
+    ],
+    scores:{malt:8,hop:2,sweet:10,fsrc:9},
+    tips:{
+      "副原料（アジャンクト）":"麦芽以外の原料（チョコレート・コーヒー・バニラビーンズ・フルーツ・スパイス等）をビールに加えること。パストリースタウトはこれを最大限活用。",
+      "乳糖添加":"ラクトース（乳糖）を加えて甘みとボディを強化。酵母が分解できないため残糖として甘さを残す。ミルクスタウトと同じ技法。",
+    }
+  },
+  porter:{
+    name:"ポーター",full:"ポーター（Porter）",badge:"モルティー",icon:"🍫",
+    desc:"スタウトよりやや軽め。チョコレートモルトやクリスタルモルトの甘みが際立つ英国伝統スタイル。ロブストポーターからバルチックポーターまで幅広い。",
+    ibu:28,ibu_range:"20〜40 IBU",ibu_max:100,
+    abv:"4.5〜9.5%",abv_num:5.5,body:"ミディアム〜フル",finish:"甘みある余韻",
+    exclusions:['dark'],
+    hops:["East Kent Goldings","Challenger"],
+    yeast:["イングリッシュエール酵母"],
+    brewing:["チョコレートモルト","クリスタルモルト"],
+    pairings:[
+      {food:"チョコレートムース",reason:"ポーターの甘みとカカオが見事に調和"},
+      {food:"スモークベーコン",reason:"燻製の香りがチョコモルトと共鳴"},
+      {food:"カシューナッツ",reason:"ナッツの甘みとモルトの甘みがシンクロ"},
+      {food:"バーベキュー（ポーク）",reason:"スモーキーな豚肉とダークモルトが合う"},
+      {food:"コーヒープリン",reason:"コーヒーフレーバーが自然に共鳴"},
+    ],
+    tags:["チョコレート","キャラメル","甘み","飲みやすい"],
+    matches:{味わい:82,食事:88,ホップ:30,モルト:90},
+    next:["stout","amber","barleywine"],
+    nextReasons:{"stout":"さらに深みとドライ感を","amber":"甘みをほどよくしたいとき","barleywine":"濃厚で複雑な方向へ"},
+    breweries:[
+      {flag:"🇬🇧",name:"Fuller's",beer:"London Porter",country:"イギリス",note:"ロンドン発祥スタイルを守り続ける老舗"},
+      {flag:"🇺🇸",name:"Deschutes Brewery",beer:"Black Butte Porter",country:"アメリカ",note:"アメリカで最も愛されるポーターの一つ"},
+      {flag:"🇯🇵",name:"城端麦酒",beer:"城端ポーター",country:"日本",note:"富山の伝統的なポータースタイル"},
+      {flag:"🇵🇱",name:"Żywiec",beer:"Porter",country:"ポーランド",note:"バルチックポーターの伝統を受け継ぐ"},
+    ],
+    scores:{malt:7,hop:3,sweet:6,fsrc:5},
+    tips:{
+      "チョコレートモルト":"高温で焙煎した麦芽。チョコレートやコーヒーのフレーバーをビールにもたらします。実際にはチョコは使いません。",
+      "クリスタルモルト":"麦芽を糖化させてから焙煎した特殊麦芽。キャラメルや甘みをビールに加える役割を持ちます。",
+      "Challenger":"英国産の万能ホップ。スパイシー・ハーブ・レモンのような香り。ポーターやスタウトの苦みのアクセントに使われる。",
+    }
+  },
+  wheat:{
+    name:"ヴァイツェン",full:"ヴァイツェン（Hefeweizen）",badge:"フルーティー",icon:"🌾",
+    desc:"バナナやクローブのような独特のエステル香が魅力のドイツ伝統スタイル。小麦麦芽を50%以上使用し、白濁した見た目が特徴。飲みやすくビール入門にも最適。",
+    ibu:12,ibu_range:"8〜15 IBU",ibu_max:100,
+    abv:"4.5〜5.5%",abv_num:5.0,body:"ミディアム〜ライト",finish:"甘みのある余韻",
+    exclusions:['wheat'],
+    hops:["Hallertau","Tettnang"],
+    yeast:["ヴァイツェン専用酵母（高エステル産生）"],
+    brewing:["上面発酵","無濾過仕上げ"],
+    pairings:[
+      {food:"ヴァイスヴルスト（白ソーセージ）",reason:"バイエルンの伝統コンビ・バナナ香と肉汁が調和"},
+      {food:"レモンチキン",reason:"柑橘香とバナナのエステルが鶏肉に合う"},
+      {food:"フルーツサラダ",reason:"甘いエステル香が果物と共鳴"},
+      {food:"白身魚のホイル焼き",reason:"やさしい香りが繊細な魚の風味を引き立てる"},
+      {food:"シュリンプカクテル",reason:"エステル香が海老の甘みと融合"},
+    ],
+    tags:["バナナ香","クローブ香","白濁","飲みやすい"],
+    matches:{味わい:85,食事:82,ホップ:20,モルト:60},
+    next:["witbier","helles","sour"],
+    nextReasons:{"witbier":"ベルギー版の爽やかな白ビール","helles":"よりクリーンにしたいとき","sour":"白濁系で酸味も楽しみたいとき"},
+    breweries:[
+      {flag:"🇩🇪",name:"Weihenstephaner",beer:"Hefeweissbier",country:"ドイツ",note:"世界最古のブルワリー、約1000年の歴史"},
+      {flag:"🇩🇪",name:"Schneider Weisse",beer:"Tap 7",country:"ドイツ",note:"ヴァイツェンの本場・由緒ある名門"},
+      {flag:"🇯🇵",name:"遠野麦酒ZUMONA",beer:"ヴァイツェン",country:"日本",note:"岩手の老舗クラフトが作る本格派"},
+      {flag:"🇦🇹",name:"Erdinger",beer:"Weissbier",country:"オーストリア",note:"世界で最も飲まれるヴァイツェン"},
+    ],
+    scores:{malt:4,hop:2,sweet:5,fsrc:9},
+    tips:{
+      "エステル香":"酵母の発酵過程で生まれる有機化合物の香り。バナナ（イソ吉草酸エチル）やバラのような香りが代表的。",
+      "上面発酵":"エール酵母が液面付近で発酵するスタイル。高めの温度で発酵し、フルーティーな香りを生み出します。",
+      "ヴァイツェン酵母":"バナナ様のエステルとクローブ様のフェノールを同時に産生する特殊酵母。発酵温度でバナナ・クローブのバランスが変わる。",
+    }
+  },
+  witbier:{
+    name:"ウィットビア",full:"ウィットビア（Witbier）",badge:"爽やか白ビール",icon:"🍊",
+    desc:"ベルギー発祥の白ビール。オレンジピールとコリアンダーが特徴的で、白濁した見た目と爽やかな柑橘香が夏にぴったり。軽くて飲みやすい。",
+    ibu:18,ibu_range:"10〜20 IBU",ibu_max:100,
+    abv:"4.5〜5.5%",abv_num:5.0,body:"ライト",finish:"爽やか・スパイシー",
+    exclusions:['wheat'],
+    hops:["Saaz","Hallertau"],
+    yeast:["ベルギーホワイト酵母"],
+    brewing:["無濾過","オレンジピール・コリアンダー添加"],
+    pairings:[
+      {food:"ムール貝の白ワイン蒸し",reason:"ベルギーの定番ペアリング・柑橘スパイスと貝が合う"},
+      {food:"ギリシャサラダ",reason:"爽やかな酸味とオレンジ香が地中海料理と調和"},
+      {food:"サーモンカルパッチョ",reason:"スパイス香がサーモンの脂をすっきり整える"},
+      {food:"タイカレー（グリーン）",reason:"スパイスの香りが共鳴しホップが辛みを和らげる"},
+      {food:"ガパオライス",reason:"コリアンダーが料理のハーブ感とリンクする"},
+    ],
+    tags:["柑橘香","スパイシー","白濁","夏向き"],
+    matches:{味わい:82,食事:85,ホップ:25,モルト:45},
+    next:["wheat","saison","pilsner"],
+    nextReasons:{"wheat":"ドイツ版でバナナ香を楽しむ","saison":"スパイシーさをさらに強めに","pilsner":"クリアな爽快感を求めるなら"},
+    breweries:[
+      {flag:"🇧🇪",name:"Hoegaarden",beer:"Hoegaarden White",country:"ベルギー",note:"ウィットビア復活の立役者・世界で最も有名"},
+      {flag:"🇧🇪",name:"Blanche de Bruges",beer:"Blanche de Bruges",country:"ベルギー",note:"伝統的ベルギー白ビール"},
+      {flag:"🇯🇵",name:"横浜ベイブルーイング",beer:"横浜ウィット",country:"日本",note:"港町・横浜にぴったりの爽快な一本"},
+      {flag:"🇺🇸",name:"Allagash Brewing",beer:"White",country:"アメリカ",note:"アメリカ産ウィットの最高峰"},
+    ],
+    scores:{malt:3,hop:2,sweet:4,fsrc:8},
+    tips:{
+      "コリアンダー":"ウィットビアに加えるスパイス。シトラスのような香りとわずかなスパイス感を添えます。コリアンダーシード（種）を使用。",
+      "オレンジピール":"クラソー島産の苦みのあるキュラソーオレンジの皮を乾燥させたもの。苦みと柑橘の香りをビールに付与します。",
+      "ベルギーホワイト酵母":"フルーティーなエステルと独特のスパイシー感を生む酵母。ウィットビアの爽やかで複雑な香りの源。",
+    }
+  },
+  saison:{
+    name:"セゾン",full:"セゾン（Saison）",badge:"スパイシー",icon:"🌸",
+    desc:"ベルギー発祥の農場ビール。ペッパーやスパイスのような香りとドライなフィニッシュが特徴。食事との相性が抜群で、複雑な風味が魅力。",
+    ibu:25,ibu_range:"20〜35 IBU",ibu_max:100,
+    abv:"5.0〜8.0%",abv_num:6.0,body:"ライト〜ミディアム",finish:"ドライ・スパイシー",
+    exclusions:[],
+    hops:["Saaz","Styrian Goldings"],
+    yeast:["セゾン酵母（高温耐性）"],
+    brewing:["高温発酵（22〜30℃）","長期熟成"],
+    pairings:[
+      {food:"ゴルゴンゾーラピザ",reason:"スパイシーなビールが濃厚チーズの重さをリセット"},
+      {food:"鶏のハーブロースト",reason:"スパイス酵母の香りがハーブとシンクロ"},
+      {food:"シーフードグラタン",reason:"ドライなフィニッシュがクリームの重さを和らげる"},
+      {food:"サラダ（ハーブドレッシング）",reason:"スパイシーな香りがハーブドレと調和"},
+      {food:"春巻き",reason:"スパイス香がアジアンテイストと相性良し"},
+    ],
+    tags:["スパイシー","ペッパー香","ドライ","複雑"],
+    matches:{味わい:78,食事:95,ホップ:55,モルト:50},
+    next:["witbier","tripel","ipa"],
+    nextReasons:{"witbier":"ベルギー系で爽やか方向へ","tripel":"さらに複雑なベルジャン高アルコールへ","ipa":"苦みを強めたいなら"},
+    breweries:[
+      {flag:"🇧🇪",name:"Saison Dupont",beer:"Saison Dupont",country:"ベルギー",note:"セゾンの教科書・世界で最も評価が高い"},
+      {flag:"🇺🇸",name:"Allagash Brewing",beer:"Saison",country:"アメリカ",note:"ベルギー伝統をアメリカで昇華した名品"},
+      {flag:"🇯🇵",name:"志賀高原ビール",beer:"セゾン",country:"日本",note:"長野の自然水で醸す国内トップクラス"},
+      {flag:"🇫🇷",name:"Brasserie Thiriez",beer:"Étoile du Nord",country:"フランス",note:"北フランスのファームブルワリー"},
+    ],
+    scores:{malt:3,hop:4,sweet:3,fsrc:8},
+    tips:{
+      "セゾン酵母":"ベルギーの農場ビール向けに進化した酵母。高温（最大30℃以上）でも元気に発酵し、スパイシーなエステルを生みます。",
+      "高温発酵":"通常のエールより高い温度で発酵させる技法。酵母由来のフルーティー・スパイシーな香りを強く引き出します。",
+      "Styrian Goldings":"スロベニア産のノーブルホップ。花・ハーブ・スパイシーな香りでセゾン・ベルジャン系に多用される。",
+    }
+  },
+  tripel:{
+    name:"トリペル/クアドルペル",full:"トリペル / クアドルペル（Tripel / Quadrupel）",badge:"修道院ビール",icon:"⛪",
+    desc:"ベルギーの修道院（アビイ）スタイル。トリペルは7〜9%の黄金色、クアドルペルは8〜12%の深褐色。フルーティーな酵母香・スパイシーさ・甘みの複雑な融合が特徴。",
+    ibu:28,ibu_range:"20〜40 IBU",ibu_max:100,
+    abv:"7.0〜12%",abv_num:9.0,body:"ミディアム〜フル",finish:"長く複雑・甘み",
+    exclusions:['high_abv'],
+    hops:["Styrian Goldings","Saaz","Challenger"],
+    yeast:["ベルジャンエール酵母（フルーティー高産生）"],
+    brewing:["高比重醸造","砂糖添加（ベルジャンカンジュシュガー）","瓶内二次発酵"],
+    pairings:[
+      {food:"ブルーチーズ（ロックフォール）",reason:"複雑なベルジャン酵母とチーズの強い風味が対話"},
+      {food:"フォアグラのリエット",reason:"高アルコールの甘みがリッチな食材を支える"},
+      {food:"フルーツタルト（洋梨・白桃）",reason:"酵母のフルーツ香が果実と共鳴"},
+      {food:"鴨のコンフィ",reason:"豊かな脂肪分とフルーティーなビールが調和"},
+      {food:"クレームブリュレ",reason:"甘くリッチな余韻でデザートと一体化"},
+    ],
+    tags:["フルーティー","高アルコール","修道院","複雑"],
+    matches:{味わい:80,食事:80,ホップ:35,モルト:85},
+    next:["saison","barleywine","witbier"],
+    nextReasons:{"saison":"ベルジャン系でより軽快に","barleywine":"高アルコールのモルト重視へ","witbier":"ベルギー系でスパイス感を軽めに"},
+    breweries:[
+      {flag:"🇧🇪",name:"Westmalle",beer:"Tripel",country:"ベルギー",note:"トラピスト修道院産・トリペルの最高峰"},
+      {flag:"🇧🇪",name:"Westvleteren",beer:"12（XII）",country:"ベルギー",note:"入手困難な幻のクアドルペル・世界最高評価"},
+      {flag:"🇧🇪",name:"Rochefort",beer:"Rochefort 10",country:"ベルギー",note:"トラピスト修道院のクアドルペル代表"},
+      {flag:"🇯🇵",name:"木内酒造",beer:"常陸野ネストビール ホワイトエール",country:"日本",note:"ベルジャン酵母を活かした和風解釈"},
+    ],
+    scores:{malt:5,hop:3,sweet:7,fsrc:9},
+    tips:{
+      "トラピスト":"厳格な修道会（シトー会派）の修道院で醸造されたビール。世界に11箇所のみ（ベルギー6・オランダ2・米・英・イタリア各1）。",
+      "ベルジャンカンジュシュガー":"ベルジャンビールに使う半精製の砂糖。酵母がよく発酵し、独特のフルーティーさと高アルコールを生む秘訣。",
+      "瓶内二次発酵":"出荷前に糖を加えて瓶の中で再発酵させる技法。追加の炭酸と複雑さが生まれる。ベルジャンビールの伝統手法。",
+    }
+  },
+  gose:{
+    name:"ゴーゼ",full:"ゴーゼ（Gose）",badge:"塩×酸",icon:"🧂",
+    desc:"ドイツ・ライプツィヒ発祥のサワービール。乳酸菌による酸味と塩（ハーブソルト）の添加が特徴。コリアンダーの香りも加わり、ユニークでクセになる味わい。",
+    ibu:10,ibu_range:"5〜15 IBU",ibu_max:100,
+    abv:"4.0〜5.5%",abv_num:4.5,body:"ライト",finish:"爽快・塩味の余韻",
+    exclusions:['sour'],
+    hops:["Hallertau","Saaz（低量）"],
+    yeast:["ラクトバチルス","小麦ビール酵母"],
+    brewing:["ケトルサワーリング","塩添加","コリアンダー添加"],
+    pairings:[
+      {food:"生牡蠣",reason:"塩味×酸味が海の塩気とシンクロする最高ペアリング"},
+      {food:"柑橘セビーチェ",reason:"酸味×塩気がレモン・ライムベースのセビーチェと共鳴"},
+      {food:"メキシカンタコス（魚）",reason:"ライム・コリアンダーがゴーゼの風味とリンク"},
+      {food:"塩だこ",reason:"塩気同士がうまみを増幅させる"},
+      {food:"スモークサーモン",reason:"塩と酸が脂っこさをリセット"},
+    ],
+    tags:["塩味","酸味","ユニーク","ハーブ"],
+    matches:{味わい:72,食事:80,ホップ:12,モルト:30},
+    next:["berliner","sour","witbier"],
+    nextReasons:{"berliner":"塩を抜いてシンプルな酸みへ","sour":"サワー系の深みをもっと","witbier":"スパイスは残して酸みをなくすなら"},
+    breweries:[
+      {flag:"🇩🇪",name:"Ritterguts",beer:"Gose",country:"ドイツ",note:"ゴーゼ復興の立役者・ライプツィヒの本場"},
+      {flag:"🇺🇸",name:"Anderson Valley",beer:"Blood Orange Gose",country:"アメリカ",note:"ブラッドオレンジを加えたモダンゴーゼの傑作"},
+      {flag:"🇯🇵",name:"ヤッホーブルーイング",beer:"やっと出会えたよ",country:"日本",note:"ゆずを使った和製ゴーゼ・塩酸味が爽快"},
+      {flag:"🇩🇰",name:"To Øl",beer:"Gose to Hollywood",country:"デンマーク",note:"コペン発・スパイスと酸味の北欧解釈"},
+    ],
+    scores:{malt:2,hop:1,sweet:3,fsrc:6},
+    tips:{
+      "ゴーゼ（歴史）":"14世紀からドイツ・ゴスラー市で醸造された伝統スタイル。東ドイツ時代にほぼ絶滅したが、1980年代にライプツィヒで復活。",
+      "ケトルサワーリング":"煮沸前の麦汁に乳酸菌を加えて意図的に酸化させる現代的な技法。短時間で安定した酸味を作れます。",
+    }
+  },
+  berliner:{
+    name:"ベルリナーヴァイス",full:"ベルリナーヴァイスビア（Berliner Weisse）",badge:"超爽快酸味",icon:"🍋",
+    desc:"ベルリン発祥の低アルコール・高酸味ビール。「北のシャンパン」とも呼ばれ、澄んだ酸味と軽いボディが特徴。シロップを加えて飲むベルリンの伝統文化も。",
+    ibu:8,ibu_range:"3〜10 IBU",ibu_max:100,
+    abv:"2.5〜4.0%",abv_num:3.2,body:"ライト",finish:"爽快・鋭い酸味",
+    exclusions:['sour'],
+    hops:["Hallertau","Saaz（ごく少量）"],
+    yeast:["ラクトバチルス","ブレタノマイセス（一部）"],
+    brewing:["自然発酵","ケトルサワーリング","無濾過"],
+    pairings:[
+      {food:"ラズベリーシロップ（伝統）",reason:"ベルリンの伝統的な飲み方・酸みを中和する"},
+      {food:"新鮮なフルーツ（いちご）",reason:"酸みとフルーツの爽やかさが共鳴"},
+      {food:"シーフードサラダ",reason:"軽い酸みが海産物の旨みを引き立てる"},
+      {food:"ヨーグルトデザート",reason:"乳酸系同士の穏やかな調和"},
+      {food:"ライトなサマーロール",reason:"低アルコールで食事の邪魔をしない"},
+    ],
+    tags:["超酸っぱい","低アルコール","爽快","シュワシュワ"],
+    matches:{味わい:68,食事:72,ホップ:10,モルト:25},
+    next:["gose","sour","wheat"],
+    nextReasons:{"gose":"塩とコリアンダーを加えた進化版へ","sour":"より複雑な酸味の世界へ","wheat":"酸みをなくして小麦の甘みへ"},
+    breweries:[
+      {flag:"🇩🇪",name:"Berliner Kindl",beer:"Weisse",country:"ドイツ",note:"ベルリナーヴァイセの正統派・現地で愛される"},
+      {flag:"🇩🇪",name:"Schneeeule Brauerei",beer:"Else",country:"ドイツ",note:"ベルリン発・伝統製法を守る少量醸造所"},
+      {flag:"🇯🇵",name:"Minoh Beer",beer:"ゆず白ビール",country:"日本",note:"箕面発・柑橘サワー系の傑作"},
+      {flag:"🇺🇸",name:"Jester King",beer:"Le Petit Prince",country:"アメリカ",note:"テキサスの牧場醸造・野生発酵の名手"},
+    ],
+    scores:{malt:1,hop:1,sweet:2,fsrc:5},
+    tips:{
+      "ラクトバチルス":"乳酸菌の一種。乳酸を産生しビールに爽やかな酸味を与えます。ヨーグルトや漬物でも活躍する菌。",
+      "シロップ飲み":"ベルリンでは赤（ラズベリー）または緑（ウッドラフ）のシロップを加えて飲む伝統がある。甘みで酸みを調節。",
+    }
+  },
+  sour:{
+    name:"サワーエール",full:"サワーエール（Sour Ale）",badge:"酸味系",icon:"🍋",
+    desc:"乳酸菌や野生酵母による自然な酸味が特徴。フルーツサワー・ランビック・グーズなど多彩なサブスタイル。フルーツとの相性も抜群。",
+    ibu:8,ibu_range:"5〜15 IBU",ibu_max:100,
+    abv:"3.0〜8.0%",abv_num:4.5,body:"ライト",finish:"クリスプ・酸味",
+    exclusions:['sour'],
+    hops:["Hallertau","Saaz（低量）"],
+    yeast:["ブレタノマイセス","ラクトバチルス（乳酸菌）"],
+    brewing:["自然発酵","ケトルサワーリング","バレル熟成"],
+    pairings:[
+      {food:"新鮮なチーズ（ブッラータ）",reason:"酸みがチーズのクリーミーな脂を引き締める"},
+      {food:"カプレーゼサラダ",reason:"爽やかな酸みがトマト×チーズと調和"},
+      {food:"フルーツパフェ",reason:"フルーツ×酸みビールの爽快なペアリング"},
+      {food:"シーフードグリル",reason:"レモン風味のような酸みが海産物に合う"},
+      {food:"タルタルソース料理",reason:"酸み同士が相乗して食欲を刺激する"},
+    ],
+    tags:["酸味","フルーティー","爽快","ユニーク"],
+    matches:{味わい:80,食事:78,ホップ:15,モルト:30},
+    next:["gose","berliner","hazy"],
+    nextReasons:{"gose":"塩とコリアンダーを加えた個性派へ","berliner":"さらに軽くシンプルな酸みへ","hazy":"ジューシー系で酸みのない世界へ"},
+    breweries:[
+      {flag:"🇧🇪",name:"Cantillon",beer:"Gueuze 100% Lambic",country:"ベルギー",note:"自然発酵の聖地・ランビックの最高峰"},
+      {flag:"🇩🇪",name:"Berliner Kindl",beer:"Weisse",country:"ドイツ",note:"ベルリナーヴァイセの正統派"},
+      {flag:"🇯🇵",name:"Minoh Beer",beer:"ゆず白ビール",country:"日本",note:"箕面発・柑橘サワー系の傑作"},
+      {flag:"🇺🇸",name:"Jester King",beer:"Le Petit Prince",country:"アメリカ",note:"テキサスの牧場醸造・野生発酵の名手"},
+    ],
+    scores:{malt:2,hop:1,sweet:3,fsrc:7},
+    tips:{
+      "ブレタノマイセス":"野生酵母の一種（通称ブレット）。馬小屋・革・スパイスのような独特の香りを生み出します。好き嫌いが分かれる個性派。",
+      "ランビック":"ベルギー・センヌ川流域で醸造される自然発酵ビール。空気中の野生酵母で発酵させる。グーズはランビックをブレンドしたもの。",
+    }
+  },
+  amber:{
+    name:"アンバーエール",full:"アンバーエール（Amber Ale）",badge:"バランス系",icon:"🍂",
+    desc:"キャラメルモルトの甘みと穏やかな苦みが絶妙なバランス。赤褐色の見た目が特徴。初心者から上級者まで幅広く楽しめる万能スタイル。",
+    ibu:22,ibu_range:"18〜35 IBU",ibu_max:100,
+    abv:"4.5〜6.5%",abv_num:5.5,body:"ミディアム",finish:"甘みとコクの余韻",
+    exclusions:[],
+    hops:["Cascade","Crystal","Centennial"],
+    yeast:["アメリカンエール酵母"],
+    brewing:["クリスタルモルト","カラメルモルト"],
+    pairings:[
+      {food:"ハンバーガー（チェダー）",reason:"キャラメルモルトがチーズバーガーの旨みと調和"},
+      {food:"BBQプルドポーク",reason:"甘みのあるモルトがBBQソースに合う"},
+      {food:"ナチョス",reason:"トルティーヤの塩気とモルトの甘みのバランス"},
+      {food:"フィッシュ＆チップス",reason:"バランスの良い苦みと揚げ物の組み合わせ"},
+      {food:"ピザ（ペパロニ）",reason:"キャラメル香がスパイシーなトッピングと調和"},
+    ],
+    tags:["キャラメル","バランス良い","赤褐色","万能"],
+    matches:{味わい:80,食事:88,ホップ:50,モルト:80},
+    next:["pale_ale","porter","ipa"],
+    nextReasons:{"pale_ale":"ホップを少し立たせてすっきりと","porter":"モルトをさらに強く深く","ipa":"ホップを全開にしたいなら"},
+    breweries:[
+      {flag:"🇺🇸",name:"Fat Tire",beer:"Amber Ale",country:"アメリカ",note:"アメリカで最も愛されるアンバーの一つ"},
+      {flag:"🇺🇸",name:"Bell's Brewery",beer:"Amber Ale",country:"アメリカ",note:"ミシガン発・バランス感覚が秀逸"},
+      {flag:"🇯🇵",name:"サンクトガーレン",beer:"アンバーエール",country:"日本",note:"神奈川発・日本のクラフト黎明期から続く"},
+      {flag:"🇬🇧",name:"Adnams",beer:"Southwold Bitter",country:"イギリス",note:"英国アンバー系・繊細なバランスが光る"},
+    ],
+    scores:{malt:6,hop:4,sweet:6,fsrc:4},
+    tips:{
+      "カラメルモルト":"高温で焙煎しキャラメル化した麦芽。ビールに甘み・赤みがかった色・ボディ感を与えます。クリスタルモルトとも呼ばれます。",
+      "Crystal":"アメリカ産のホップ。穏やかでフローラルな香りで、アンバーエールのバランスに最適な品種。",
+    }
+  },
+  barleywine:{
+    name:"バーリーワイン",full:"バーリーワイン（Barleywine）",badge:"ハイABV",icon:"🍷",
+    desc:"ワインのようなリッチな麦芽感とアルコール感。蜂蜜・キャラメル・ドライフルーツのような複雑な風味。少量をゆっくり味わう大人のビール。",
+    ibu:50,ibu_range:"40〜70 IBU",ibu_max:100,
+    abv:"8.0〜14%",abv_num:10.0,body:"フル",finish:"温かみのある余韻",
+    exclusions:['high_abv','bitter'],
+    hops:["Fuggle","East Kent Goldings","Centennial"],
+    yeast:["イングリッシュエール酵母"],
+    brewing:["長期熟成","バレル熟成（一部）"],
+    pairings:[
+      {food:"ブルーチーズ（スティルトン）",reason:"英国伝統のペアリング・塩気と甘みの最強コンビ"},
+      {food:"フォアグラ",reason:"ワイン並みのリッチさがフォアグラに合う"},
+      {food:"ダークチョコレート（90%）",reason:"高アルコールの甘みがカカオの苦みを和らげる"},
+      {food:"ピーカンパイ",reason:"バニラ・キャラメルがナッツの甘みと共鳴"},
+      {food:"チーズ（パルミジャーノ・レッジャーノ）",reason:"旨みの凝縮した硬質チーズが高アルコールビールに負けない"},
+    ],
+    tags:["ハイアルコール","複雑","蜂蜜","バレル熟成"],
+    matches:{味わい:70,食事:82,ホップ:70,モルト:95},
+    next:["imperial_stout","tripel","saison"],
+    nextReasons:{"imperial_stout":"ロースト感を加えたいなら","tripel":"フルーティーなベルジャン系高アルコールへ","saison":"軽快な方向へ転換するなら"},
+    breweries:[
+      {flag:"🇺🇸",name:"Sierra Nevada",beer:"Bigfoot",country:"アメリカ",note:"アメリカンバーリーワインの名作・熟成可能"},
+      {flag:"🇬🇧",name:"Fuller's",beer:"Vintage Ale",country:"イギリス",note:"毎年異なる英国伝統バーリーワイン"},
+      {flag:"🇯🇵",name:"ベアードビール",beer:"Suruga Bay Imperial IPA",country:"日本",note:"静岡発・沼津のハイアルコール傑作"},
+      {flag:"🇺🇸",name:"Anchor Brewing",beer:"Old Foghorn",country:"アメリカ",note:"最古のアメリカンバーリーワインの一つ"},
+    ],
+    scores:{malt:9,hop:6,sweet:8,fsrc:7},
+    tips:{
+      "バレル熟成":"ウイスキーやワインのバレル（樽）でビールを熟成させる技法。樽由来のバニラ・オーク・アルコール感が移ります。",
+      "アメリカンバーリーワイン":"アメリカでアレンジされたスタイル。イングリッシュ版より苦みとホップ香が強調されます。",
+      "Fuggle":"英国の伝統ホップ。アーシー・ハーブ・ウッディな香り。バーリーワインやポーターに多用される歴史ある品種。",
+    }
+  },
+};
+
+
+const TIPS_RANDOM = [
+  {text:"<strong>IBU</strong>とは苦さの単位。一般的なビールは10〜20、IPAは40〜70。数字が大きいほど苦い！"},
+  {text:"<strong>ドライホッピング</strong>とは発酵後にホップを投入する技法。苦みを増やさず香りだけを最大限に引き出します。"},
+  {text:"<strong>上面発酵（エール）</strong>と<strong>下面発酵（ラガー）</strong>の違いは酵母の種類と発酵温度。エールは風味豊か、ラガーはクリーン。"},
+  {text:"ビールの色は麦芽の焙煎度合いで決まります。焙煎が浅いと黄金色、深いと黒くなります。"},
+  {text:"<strong>ヘイジー（白濁）</strong>の正体は酵母・たんぱく質・ホップ成分が浮遊している状態。非常に不安定なので早めに飲もう！"},
+  {text:"<strong>セッションビール</strong>とはABV 4.5%以下の低アルコールビール。長時間飲んでも酔いにくいのが特徴。"},
+  {text:"<strong>トラピストビール</strong>は世界11の修道院だけが名乗れる称号。ベルギーのWestvleteren 12は幻の最高傑作とされます。"},
+  {text:"<strong>ランビック</strong>はベルギー・センヌ川流域でのみ醸造可能。空気中の野生酵母で自然発酵させる、世界最古製法のひとつ。"},
+  {text:"<strong>ABV（アルコール度数）</strong>はAlcohol By Volumeの略。5%なら100mlに5mlのアルコールが含まれている計算です。"},
+  {text:"<strong>ドッペルボック</strong>はドイツ語で「二重のボック」。修道院の断食中に栄養補給として飲まれた「液体パン」の歴史があります。"},
+  {text:"<strong>ケトルサワーリング</strong>は麦汁に乳酸菌を加えて短時間で酸味を作る現代技法。伝統的な自然発酵より安定して酸味を出せます。"},
+  {text:"<strong>バレル熟成</strong>ではウイスキーやバーボンの樽を再利用。樽に染み込んだアルコール・バニラ・オークの香りがビールに移ります。"},
+];
+
+const FLOWS = {
+  taste:[
+    {title:"どんな風味が好みですか？",sub:"最も惹かれる味わいを選んでください",steps:3,step:1,feedback:null,options:[
+      {icon:"🍊",label:"フルーティー・ジューシー",sub:"果実感のある爽やか系",next:"taste_2a",trail:"フルーティー"},
+      {icon:"☕",label:"コーヒー・チョコレート",sub:"ロースト系の深みある味",next:"taste_2b",trail:"ロースト系"},
+      {icon:"🌿",label:"ホップ香・苦み",sub:"しっかりとした苦みと香り",next:"taste_2c",trail:"ホップ・苦み"},
+      {icon:"🍋",label:"さっぱり・酸味系",sub:"爽快でクリーンな飲み口",next:"taste_2d",trail:"さっぱり系"},
+      {icon:"🌾",label:"すっきりラガー系",sub:"クリーンで飲み飽きない",next:"taste_2e",trail:"ラガー系"},
+    ]},
+    {id:"taste_2a",title:"果実感の方向性は？",sub:"より好みに近いのはどちら？",steps:3,step:2,feedback:"果実系の方向へ向かっています🍊",options:[
+      {icon:"🥭",label:"トロピカル（マンゴー・パイン）",sub:"ジューシーでまろやか、苦みは控えめ",next:"result_hazy",trail:"トロピカル"},
+      {icon:"🍊",label:"柑橘系IPA（苦みあり）",sub:"シトラス香と鋭い苦みが好き",next:"result_pale_ale",trail:"柑橘IPA"},
+      {icon:"🍌",label:"バナナ・クローブ",sub:"ドイツ伝統の白ビール系",next:"result_wheat",trail:"バナナ・クローブ"},
+      {icon:"🍊",label:"柑橘・コリアンダー",sub:"爽やかでライト、スパイス風味",next:"result_witbier",trail:"柑橘・スパイス"},
+    ]},
+    {id:"taste_2b",title:"ロースト感の強さは？",sub:"ボディ感・甘さで選んでください",steps:3,step:2,feedback:"ロースト系の方向へ 🖤",options:[
+      {icon:"👑",label:"究極に濃厚・デザート感",sub:"バレル熟成・スイーツ系",next:"taste_2b2",trail:"超濃厚"},
+      {icon:"🖤",label:"どっしり重め・コーヒー",sub:"コーヒー感・ドライな余韻",next:"result_stout",trail:"重め"},
+      {icon:"🥣",label:"なめらか・クリーミー",sub:"オートミール・甘みのある黒",next:"result_oatmeal_stout",trail:"クリーミー黒"},
+      {icon:"🍫",label:"中程度（チョコ甘め）",sub:"甘みのあるチョコ系",next:"result_porter",trail:"甘め中程度"},
+    ]},
+    {id:"taste_2b2",title:"超濃厚の方向は？",sub:"",steps:3,step:3,feedback:"濃厚系の頂へ 👑",options:[
+      {icon:"🥛",label:"甘くてクリーミー",sub:"乳糖・デザートビール",next:"result_milk_stout",trail:"ミルク甘み"},
+      {icon:"🍰",label:"スイーツそのまま",sub:"バニラ・チョコ・カフェ系",next:"result_pastry_stout",trail:"パストリー"},
+      {icon:"👑",label:"コーヒー・ダークチョコ",sub:"高アルコール・複雑",next:"result_imperial_stout",trail:"インペリアル"},
+    ]},
+    {id:"taste_2c",title:"苦みの強さは？",sub:"IBUレベルの好みは？",steps:3,step:2,feedback:"ホップ系の方向へ 🌿",options:[
+      {icon:"💥",label:"超強い苦み（IBU 65+）",sub:"ダブルIPA・ウエストコースト系",next:"taste_2c2",trail:"超苦み"},
+      {icon:"🌿",label:"強い苦みが好き（IBU 45〜65）",sub:"ガッツリホップが効いた系",next:"result_ipa",trail:"苦み強め"},
+      {icon:"🌱",label:"ほどよい苦み（IBU 25〜45）",sub:"バランス重視",next:"taste_3c",trail:"バランス苦み"},
+      {icon:"🧊",label:"軽快なホップ感",sub:"ラガー感×ホップ",next:"result_cold_ipa",trail:"軽快ホップ"},
+    ]},
+    {id:"taste_2c2",title:"超苦みビールの方向は？",sub:"",steps:3,step:3,feedback:"強烈ホップ系へ 💥",options:[
+      {icon:"🏄",label:"クリア・シャープ",sub:"透明でキレのある苦み",next:"result_wcipa",trail:"ウエストコースト"},
+      {icon:"💥",label:"ジューシーな超苦み",sub:"倍量ホップのパンチ",next:"result_dipa",trail:"ダブルIPA"},
+      {icon:"🌑",label:"黒くて苦い",sub:"ロースト香もプラス",next:"result_black_ipa",trail:"ブラックIPA"},
+    ]},
+    {id:"taste_3c",title:"香りのタイプは？",sub:"どちらの香りが好き？",steps:3,step:3,feedback:"絞り込んでいます…🔍",options:[
+      {icon:"🌸",label:"スパイシー・ハーブ系",sub:"農場感・複雑な香り",next:"result_saison",trail:"スパイシー"},
+      {icon:"🥂",label:"クリーン・すっきり",sub:"ホップのスパイシーさ",next:"result_pale_ale",trail:"クリーン"},
+      {icon:"🍂",label:"キャラメル・甘め",sub:"モルトの甘みが主役",next:"result_amber",trail:"キャラメル"},
+    ]},
+    {id:"taste_2d",title:"酸味について",sub:"酸っぱさの度合いは？",steps:3,step:2,feedback:"さっぱり系の方向へ 🍋",options:[
+      {icon:"🍋",label:"超酸っぱい（ベルリン系）",sub:"低アルコール・鋭い酸み",next:"result_berliner",trail:"超酸み"},
+      {icon:"🧂",label:"塩味と酸味の両立",sub:"ゴーゼ・ユニーク系",next:"result_gose",trail:"塩×酸"},
+      {icon:"🫙",label:"複雑な酸み・野生発酵",sub:"ランビック・サワーエール",next:"result_sour",trail:"複雑酸み"},
+      {icon:"💨",label:"爽快でクリーン（酸味少なめ）",sub:"スッキリした後味",next:"result_pilsner",trail:"クリーン爽快"},
+    ]},
+    {id:"taste_2e",title:"ラガー系の方向は？",sub:"",steps:3,step:2,feedback:"ラガーの世界へ 🌟",options:[
+      {icon:"🥂",label:"クリーン・ノーブルホップ",sub:"チェコ・ドイツの伝統ラガー",next:"result_pilsner",trail:"ピルスナー系"},
+      {icon:"☀️",label:"麦芽の甘みを感じたい",sub:"ミュンヘン系・まろやか",next:"result_helles",trail:"麦芽甘み"},
+      {icon:"🖤",label:"黒いラガーが飲みたい",sub:"ロースト控えめ・すっきり",next:"result_schwarzbier",trail:"黒ラガー"},
+      {icon:"🐐",label:"濃厚で強め",sub:"ボック・ドッペルボック系",next:"result_bock",trail:"濃厚ラガー"},
+      {icon:"🍃",label:"ホップ感もほしい",sub:"ラガー×ホップアロマ",next:"result_ipl",trail:"ホッピーラガー"},
+    ]},
+  ],
+  mood:[
+    {title:"今日の飲みスタイルは？",sub:"シーンや気分を教えてください",steps:2,step:1,feedback:null,options:[
+      {icon:"⏱️",label:"長時間・たくさん飲みたい",sub:"セッション向け・低アルコール",next:"mood_2c",trail:"ガブ飲みモード"},
+      {icon:"🔍",label:"新しいビールを発見したい",sub:"個性的・印象に残る一本",next:"mood_2a",trail:"発見モード"},
+      {icon:"🍽️",label:"食事と一緒に楽しみたい",sub:"料理の邪魔をしない一本",next:"result_saison",trail:"食中酒モード"},
+      {icon:"🌙",label:"ゆっくり一杯だけ飲む",sub:"複雑・深み・余韻重視",next:"mood_2b",trail:"ナイトキャップ"},
+    ]},
+    {id:"mood_2a",title:"どんな「新発見」を求めてる？",sub:"初挑戦する方向性は？",steps:2,step:2,feedback:"新しい扉を開きます🚪",options:[
+      {icon:"🍊",label:"フルーツのような斬新さ",sub:"ジューシーでインパクト大",next:"result_hazy",trail:"ジューシー系"},
+      {icon:"🧂",label:"塩と酸の未体験ゾーン",sub:"ゴーゼ・サワー系",next:"result_gose",trail:"塩酸系"},
+      {icon:"⛪",label:"修道院ビールの世界",sub:"ベルジャン・トリペル系",next:"result_tripel",trail:"修道院系"},
+      {icon:"🌿",label:"ホップのアロマ爆弾",sub:"複雑な苦みと香り",next:"result_ipa",trail:"ホップ系"},
+    ]},
+    {id:"mood_2b",title:"どんな余韻が好み？",sub:"",steps:2,step:2,feedback:"深みのある一本へ 🌙",options:[
+      {icon:"☕",label:"ロースト・コーヒーの余韻",sub:"ドライで深い後味",next:"result_stout",trail:"ロースト余韻"},
+      {icon:"🍰",label:"スイーツのような余韻",sub:"バニラ・チョコ・甘み",next:"result_pastry_stout",trail:"スイーツ余韻"},
+      {icon:"🌸",label:"スパイス・複雑な香りの余韻",sub:"じわじわくる複雑さ",next:"result_saison",trail:"スパイス余韻"},
+      {icon:"🍷",label:"ワインのようなリッチな余韻",sub:"ハイアルコール・深み",next:"result_barleywine",trail:"リッチ余韻"},
+    ]},
+    {id:"mood_2c",title:"たくさん飲むなら何系で？",sub:"",steps:2,step:2,feedback:"セッション系へ ⏱️",options:[
+      {icon:"🥂",label:"クリーンでスッキリ",sub:"ラガー系",next:"result_pilsner",trail:"クリーン系"},
+      {icon:"🌿",label:"ホップ香も楽しみたい",sub:"セッションIPA系",next:"result_session_ipa",trail:"セッションIPA"},
+      {icon:"🌾",label:"白ビールでゆっくり",sub:"ヴァイツェン・ウィット系",next:"result_witbier",trail:"白ビール"},
+    ]},
+  ],
+  food:[
+    {title:"今日の食事は？",sub:"一番近い料理のジャンルを選んでください",steps:2,step:1,feedback:null,options:[
+      {icon:"🥩",label:"肉料理・BBQ",sub:"グリル・焼き系",next:"food_2a",trail:"肉料理"},
+      {icon:"🐟",label:"魚・シーフード",sub:"海鮮系の料理",next:"food_2b",trail:"シーフード"},
+      {icon:"🧀",label:"チーズ・乳製品",sub:"チーズボード・クリーム系",next:"food_2c",trail:"チーズ系"},
+      {icon:"🌶️",label:"スパイシー・エスニック",sub:"カレー・タイ・メキシコ系",next:"food_2e",trail:"エスニック"},
+      {icon:"🍰",label:"デザート・スイーツ",sub:"甘いものと合わせたい",next:"food_2d",trail:"スイーツ"},
+      {icon:"🍱",label:"和食・日本料理",sub:"刺身・天ぷら・焼き鳥など",next:"food_2f",trail:"和食"},
+      {icon:"🍤",label:"揚げ物",sub:"唐揚げ・天ぷら・フライ系",next:"food_2h",trail:"揚げ物"},
+      {icon:"🍜",label:"ラーメン・餃子",sub:"中華麺・点心・炒め物",next:"food_2i",trail:"ラーメン・餃子"},
+    ]},
+    {id:"food_2a",title:"肉料理のタイプは？",sub:"",steps:2,step:2,feedback:"肉料理に合うビールへ 🥩",options:[
+      {icon:"🍖",label:"BBQ・スモーク系",sub:"香ばしい焦げ目・スモーキー",next:"result_porter",trail:"スモーク"},
+      {icon:"🍔",label:"バーガー・チキン",sub:"アメリカン系ガッツリ",next:"result_ipa",trail:"バーガー"},
+      {icon:"🥩",label:"ステーキ・赤身肉",sub:"しっかりした旨み",next:"result_amber",trail:"ステーキ"},
+      {icon:"🥓",label:"豚の角煮・照り焼き",sub:"甘辛い和風味",next:"result_schwarzbier",trail:"甘辛肉"},
+    ]},
+    {id:"food_2b",title:"シーフードのタイプは？",sub:"",steps:2,step:2,feedback:"シーフードに合うビールへ 🐟",options:[
+      {icon:"🦪",label:"牡蠣・貝類",sub:"磯の風味・ミネラル感",next:"result_stout",trail:"牡蠣・貝"},
+      {icon:"🦐",label:"白身魚・エビ",sub:"淡白・繊細な味わい",next:"result_pilsner",trail:"白身魚"},
+      {icon:"🦞",label:"ムール貝・ハーブ系",sub:"爽やか・ハーブの香り",next:"result_witbier",trail:"ムール貝"},
+      {icon:"🐠",label:"セビーチェ・生魚系",sub:"レモン・柑橘系ソース",next:"result_gose",trail:"柑橘系魚"},
+    ]},
+    {id:"food_2c",title:"チーズのタイプは？",sub:"",steps:2,step:2,feedback:"チーズに合うビールへ 🧀",options:[
+      {icon:"🫙",label:"熟成チーズ（パルミジャーノ等）",sub:"強い風味・塩味",next:"result_saison",trail:"熟成チーズ"},
+      {icon:"🧀",label:"フレッシュチーズ（リコッタ等）",sub:"クリーミー・まろやか",next:"result_sour",trail:"フレッシュチーズ"},
+      {icon:"💙",label:"ブルーチーズ",sub:"強烈・濃厚な風味",next:"result_barleywine",trail:"ブルーチーズ"},
+      {icon:"🥛",label:"ミルク系チーズ（モッツァレラ）",sub:"まろやか・やわらかい",next:"result_milk_stout",trail:"クリーミーチーズ"},
+    ]},
+    {id:"food_2d",title:"デザートのタイプは？",sub:"",steps:2,step:2,feedback:"デザートに合うビールへ 🍰",options:[
+      {icon:"🍫",label:"チョコレート系",sub:"濃厚なカカオ",next:"result_stout",trail:"チョコ"},
+      {icon:"🍰",label:"ケーキ・パフェ系",sub:"バニラ・クリーム甘み",next:"result_pastry_stout",trail:"スイーツ系"},
+      {icon:"🍓",label:"フルーツ系デザート",sub:"タルト・フルーツポンチ",next:"result_sour",trail:"フルーツスイーツ"},
+    ]},
+    {id:"food_2e",title:"エスニック料理のタイプは？",sub:"",steps:2,step:2,feedback:"エスニックに合うビールへ 🌶️",options:[
+      {icon:"🍛",label:"カレー（インド・タイ）",sub:"スパイス・ハーブが豊か",next:"result_ipa",trail:"カレー"},
+      {icon:"🌮",label:"メキシカン・タコス",sub:"ライム・サルサ・コリアンダー",next:"result_hazy",trail:"メキシカン"},
+      {icon:"🍜",label:"アジアンヌードル",sub:"フォー・ラクサ・ビーフン",next:"result_pilsner",trail:"アジアンヌードル"},
+      {icon:"🥘",label:"エスニックカレー（ガパオ等）",sub:"タイ・ベトナム・東南アジア系",next:"result_saison",trail:"タイ料理"},
+    ]},
+    {id:"food_2f",title:"和食のタイプは？",sub:"",steps:2,step:2,feedback:"和食に合うビールへ 🍱",options:[
+      {icon:"🐟",label:"刺身・寿司",sub:"繊細な魚の旨み",next:"result_pilsner",trail:"刺身・寿司"},
+      {icon:"🍗",label:"焼き鳥・照り焼き",sub:"醤油・甘辛いタレ",next:"result_pale_ale",trail:"焼き鳥"},
+      {icon:"🥣",label:"鍋料理・煮物",sub:"だし・味噌・醤油ベース",next:"result_amber",trail:"鍋料理"},
+      {icon:"🐚",label:"うなぎ・貝類",sub:"甘辛いタレ・磯の風味",next:"result_schwarzbier",trail:"うなぎ"},
+    ]},
+    {id:"food_2h",title:"揚げ物のタイプは？",sub:"",steps:2,step:2,feedback:"揚げ物に合うビールへ 🍤",options:[
+      {icon:"🍗",label:"唐揚げ・チキン系",sub:"醤油ベース・スパイシー",next:"result_cold_ipa",trail:"唐揚げ"},
+      {icon:"🍤",label:"天ぷら・エビフライ",sub:"さくさく・和風",next:"result_helles",trail:"天ぷら"},
+      {icon:"🍟",label:"フライドポテト・洋風揚げ物",sub:"塩・チーズ系",next:"result_pale_ale",trail:"フライ"},
+      {icon:"🥟",label:"揚げ餃子・春巻き",sub:"中華系の揚げ物",next:"result_pilsner",trail:"揚げ餃子"},
+    ]},
+    {id:"food_2i",title:"ラーメン・餃子のタイプは？",sub:"",steps:2,step:2,feedback:"中華に合うビールへ 🍜",options:[
+      {icon:"🍜",label:"醤油・塩ラーメン",sub:"あっさり・クリアなスープ",next:"result_pilsner",trail:"醤油ラーメン"},
+      {icon:"🍜",label:"味噌・豚骨ラーメン",sub:"濃厚・こってり系",next:"result_schwarzbier",trail:"濃厚ラーメン"},
+      {icon:"🥟",label:"焼き餃子",sub:"肉汁・にんにく・タレ",next:"result_cold_ipa",trail:"焼き餃子"},
+      {icon:"🍛",label:"担々麺・辛めの麺",sub:"スパイシー・花椒系",next:"result_ipa",trail:"担々麺"},
+    ]},
+  ],
+  season:[
+    {title:"今の季節・気温は？",sub:"飲む状況や環境を教えてください",steps:2,step:1,feedback:null,options:[
+      {icon:"☀️",label:"夏・暑い日",sub:"冷やして爽やかに飲みたい",next:"season_2a",trail:"夏・暑い日"},
+      {icon:"❄️",label:"冬・寒い日",sub:"体が温まるような一本を",next:"season_2b",trail:"冬・寒い日"},
+      {icon:"🌸",label:"春・穏やかな気候",sub:"花見や屋外でゆったり",next:"season_2c",trail:"春・屋外"},
+      {icon:"🍂",label:"秋・涼しい季節",sub:"深みのある風味を楽しみたい",next:"season_2d",trail:"秋・涼しい"},
+    ]},
+    {id:"season_2a",title:"夏の飲み方は？",sub:"",steps:2,step:2,feedback:"夏のビールへ ☀️",options:[
+      {icon:"🏖️",label:"とにかく爽快にゴクゴク",sub:"喉越し・クリスプ系",next:"result_pilsner",trail:"爽快"},
+      {icon:"🍋",label:"酸味で夏らしく",sub:"ゴーゼ・ベルリナー系",next:"result_gose",trail:"酸味系"},
+      {icon:"🌾",label:"フルーティーに爽やかに",sub:"白ビール系",next:"result_witbier",trail:"白ビール"},
+      {icon:"🧊",label:"ホップと清涼感を両立",sub:"セッションIPA系",next:"result_session_ipa",trail:"セッションIPA"},
+    ]},
+    {id:"season_2b",title:"冬のビールに求めるものは？",sub:"",steps:2,step:2,feedback:"冬のビールへ ❄️",options:[
+      {icon:"🖤",label:"どっしり重いボディ",sub:"スタウト・ポーター系",next:"result_stout",trail:"重いボディ"},
+      {icon:"🐐",label:"濃厚ラガーの温もり",sub:"ボック・ドッペルボック",next:"result_bock",trail:"濃厚ラガー"},
+      {icon:"🍷",label:"アルコールの温もり",sub:"ハイアルコール・熟成系",next:"result_barleywine",trail:"温もり系"},
+      {icon:"🍫",label:"甘みとコク",sub:"チョコレート・モルト系",next:"result_porter",trail:"甘みとコク"},
+    ]},
+    {id:"season_2c",title:"春のシーンは？",sub:"",steps:2,step:2,feedback:"春のビールへ 🌸",options:[
+      {icon:"🌸",label:"花見・屋外でワイワイ",sub:"軽くてたくさん飲める",next:"result_wheat",trail:"花見"},
+      {icon:"🥗",label:"テラスでランチと一緒に",sub:"食事に合わせやすい",next:"result_saison",trail:"テラスランチ"},
+      {icon:"🌿",label:"新緑にフレッシュホップ",sub:"ペールエール系",next:"result_pale_ale",trail:"フレッシュホップ"},
+    ]},
+    {id:"season_2d",title:"秋のビールに求めるものは？",sub:"",steps:2,step:2,feedback:"秋のビールへ 🍂",options:[
+      {icon:"🍂",label:"秋の味覚に合わせたい",sub:"モルティー・アーシー",next:"result_amber",trail:"秋の味覚"},
+      {icon:"🌿",label:"ホップの収穫を感じたい",sub:"フレッシュホップ・IPA系",next:"result_ipa",trail:"収穫ホップ"},
+      {icon:"🐐",label:"秋冬の強めラガー",sub:"ボック・ドッペルボック",next:"result_bock",trail:"秋の強ラガー"},
+    ]},
+  ],
+  abv:[
+    {title:"アルコール度数の好みは？",sub:"飲み方や体調に合わせて選べます",steps:2,step:1,feedback:null,options:[
+      {icon:"🌊",label:"低め（〜4%）",sub:"セッション向け・軽く何杯も",next:"abv_2c",trail:"低アルコール"},
+      {icon:"🥃",label:"標準（4〜6%）",sub:"ビールらしい飲み応え",next:"abv_2a",trail:"標準ABV"},
+      {icon:"🔥",label:"やや強め（6〜8%）",sub:"しっかりとしたコクと重み",next:"abv_2b",trail:"やや強め"},
+      {icon:"🍷",label:"強め（8%〜）",sub:"ゆっくり味わう1杯",next:"abv_2d",trail:"ハイABV"},
+    ]},
+    {id:"abv_2a",title:"標準的な度数で何を重視する？",sub:"",steps:2,step:2,feedback:"標準ABVの方向へ 🥃",options:[
+      {icon:"🌿",label:"ホップ感・苦み",sub:"IPAスタイル",next:"result_ipa",trail:"ホップ重視"},
+      {icon:"🌾",label:"フルーティー・飲みやすさ",sub:"ヴァイツェン・ヘイジー系",next:"result_wheat",trail:"フルーティー"},
+      {icon:"🌸",label:"複雑さ・スパイス",sub:"セゾン・ベルギー系",next:"result_saison",trail:"複雑系"},
+      {icon:"☀️",label:"クリーンなラガー",sub:"ヘレス・ピルスナー系",next:"result_helles",trail:"クリーンラガー"},
+    ]},
+    {id:"abv_2b",title:"やや強めで何を求める？",sub:"",steps:2,step:2,feedback:"やや強め系へ 🔥",options:[
+      {icon:"🍊",label:"ジューシーさ・フルーツ感",sub:"ヘイジーIPA系",next:"result_hazy",trail:"ジューシー"},
+      {icon:"🏄",label:"強烈なホップ感",sub:"ウエストコーストIPA系",next:"result_wcipa",trail:"ホップ爆弾"},
+      {icon:"⛪",label:"ベルギー系の複雑さ",sub:"トリペル・スパイシー",next:"result_tripel",trail:"複雑ベルジャン"},
+      {icon:"🧊",label:"ラガー系でホップも",sub:"コールドIPA・IPL",next:"result_cold_ipa",trail:"ホッピーラガー"},
+    ]},
+    {id:"abv_2c",title:"低アルコールで何を楽しむ？",sub:"",steps:2,step:2,feedback:"低ABV系へ 🌊",options:[
+      {icon:"🥂",label:"クリーンに飲む",sub:"ラガー系",next:"result_pilsner",trail:"クリーン系"},
+      {icon:"🌿",label:"ホップも楽しみたい",sub:"セッションIPA",next:"result_session_ipa",trail:"セッションIPA"},
+      {icon:"🍋",label:"サワー系で爽やかに",sub:"ベルリナーヴァイス",next:"result_berliner",trail:"サワー軽め"},
+    ]},
+    {id:"abv_2d",title:"強め（8%〜）で何系が好み？",sub:"",steps:2,step:2,feedback:"ハイABV系へ 🍷",options:[
+      {icon:"🍷",label:"麦芽感・複雑さ",sub:"バーリーワイン",next:"result_barleywine",trail:"バーリーワイン"},
+      {icon:"👑",label:"ロースト×超濃厚",sub:"インペリアルスタウト",next:"result_imperial_stout",trail:"インペリアル"},
+      {icon:"⛪",label:"ベルジャン・フルーティー",sub:"トリペル・クアドルペル",next:"result_tripel",trail:"修道院系"},
+      {icon:"💥",label:"ホップ爆弾",sub:"ダブルIPA",next:"result_dipa",trail:"ダブルIPA"},
+    ]},
+  ],
+  color:[
+    {title:"どんな見た目のビールが飲みたい？",sub:"グラスに注いだ姿をイメージしてください",steps:2,step:1,feedback:null,options:[
+      {icon:"🌟",label:"黄金色・透明",sub:"ピルスナー系のきれいな色",next:"color_2a2",trail:"黄金色"},
+      {icon:"🌾",label:"白濁・ヘイジー",sub:"白っぽい濁った見た目",next:"color_2a",trail:"白濁"},
+      {icon:"🍂",label:"アンバー・赤褐色",sub:"キャラメルのような温かい色",next:"result_amber",trail:"アンバー色"},
+      {icon:"🖤",label:"漆黒・ダーク",sub:"深みのある黒いビール",next:"color_2b",trail:"漆黒"},
+    ]},
+    {id:"color_2a",title:"白濁の方向性は？",sub:"",steps:2,step:2,feedback:"白濁系の方向へ ☁️",options:[
+      {icon:"🌾",label:"小麦のやわらかい濁り",sub:"バナナ香・フルーティー",next:"result_wheat",trail:"小麦の濁り"},
+      {icon:"🍊",label:"ホップのジューシーな濁り",sub:"トロピカル・まろやか",next:"result_hazy",trail:"ホップの濁り"},
+      {icon:"🍊",label:"柑橘スパイスの白濁",sub:"軽くて爽やか",next:"result_witbier",trail:"柑橘の濁り"},
+    ]},
+    {id:"color_2a2",title:"黄金色・透明の方向性は？",sub:"",steps:2,step:2,feedback:"クリア系へ 🌟",options:[
+      {icon:"🥂",label:"キリッとした苦み",sub:"クラフトピルスナー",next:"result_pilsner",trail:"ピルスナー"},
+      {icon:"☀️",label:"麦芽の甘みを楽しみたい",sub:"ヘレス・ミュンヘン系",next:"result_helles",trail:"ヘレス"},
+      {icon:"🌿",label:"ホップも感じたい",sub:"ペールエール・IPL",next:"result_pale_ale",trail:"ホッピー黄金"},
+    ]},
+    {id:"color_2b",title:"黒ビールに求めるものは？",sub:"",steps:2,step:2,feedback:"黒ビールの方向へ 🖤",options:[
+      {icon:"☕",label:"コーヒー・ドライ",sub:"スタウトの王道",next:"result_stout",trail:"ドライ黒"},
+      {icon:"🥣",label:"なめらかクリーミー",sub:"オートミールスタウト",next:"result_oatmeal_stout",trail:"クリーミー黒"},
+      {icon:"🍫",label:"チョコレート・甘め",sub:"ポーターの甘み",next:"result_porter",trail:"甘め黒"},
+      {icon:"🌑",label:"黒くてすっきり（ラガー系）",sub:"シュバルツビア",next:"result_schwarzbier",trail:"黒ラガー"},
+    ]},
+  ],
+  origin:[
+    {title:"どの産地・起源が気になる？",sub:"ビール文化の発祥地でスタイルが異なります",steps:2,step:1,feedback:null,options:[
+      {icon:"🇺🇸",label:"アメリカ（クラフト革命）",sub:"IPA・ヘイジー・革新的スタイル",next:"origin_2a",trail:"🇺🇸アメリカ"},
+      {icon:"🇧🇪",label:"ベルギー（複雑・個性派）",sub:"セゾン・ウィット・修道院ビール",next:"origin_2b",trail:"🇧🇪ベルギー"},
+      {icon:"🇬🇧",label:"英国（伝統・モルト系）",sub:"スタウト・ポーター・ビター",next:"origin_2c",trail:"🇬🇧英国"},
+      {icon:"🇩🇪",label:"ドイツ（純粋・職人技）",sub:"ヴァイツェン・ピルスナー・ボック",next:"origin_2d",trail:"🇩🇪ドイツ"},
+      {icon:"🇯🇵",label:"日本（クラフト新世代）",sub:"和素材・独自解釈・品質重視",next:"origin_2e",trail:"🇯🇵日本"},
+    ]},
+    {id:"origin_2a",title:"アメリカンスタイルで？",sub:"",steps:2,step:2,feedback:"アメリカンクラフトへ 🇺🇸",options:[
+      {icon:"🏄",label:"ウエストコーストIPA（苦み重視）",sub:"松・シトラス・クリア",next:"result_wcipa",trail:"WestCoastIPA"},
+      {icon:"🍊",label:"ヘイジーIPA（ジューシー系）",sub:"トロピカル・まろやか",next:"result_hazy",trail:"ヘイジーIPA"},
+      {icon:"🧊",label:"コールドIPA（革新系）",sub:"ラガー×ホップ・最先端",next:"result_cold_ipa",trail:"コールドIPA"},
+      {icon:"🍋",label:"アメリカンサワー",sub:"ケトルサワー・フルーツ系",next:"result_sour",trail:"アメリカンサワー"},
+    ]},
+    {id:"origin_2b",title:"ベルギースタイルで？",sub:"",steps:2,step:2,feedback:"ベルギービールの世界へ 🇧🇪",options:[
+      {icon:"🌸",label:"セゾン（農場ビール）",sub:"スパイシー・ドライ・複雑",next:"result_saison",trail:"セゾン"},
+      {icon:"🍊",label:"ウィットビア（白ビール）",sub:"柑橘・コリアンダー・爽やか",next:"result_witbier",trail:"ウィットビア"},
+      {icon:"⛪",label:"トリペル（修道院系）",sub:"高アルコール・フルーティー",next:"result_tripel",trail:"トリペル"},
+      {icon:"🍋",label:"グーズ・ランビック（酸味系）",sub:"自然発酵・ファンキー",next:"result_sour",trail:"グーズ"},
+    ]},
+    {id:"origin_2c",title:"英国スタイルで？",sub:"",steps:2,step:2,feedback:"英国ビールの伝統へ 🇬🇧",options:[
+      {icon:"🖤",label:"スタウト（アイリッシュ含む）",sub:"コーヒー・ドライ",next:"result_stout",trail:"スタウト"},
+      {icon:"🍫",label:"ポーター",sub:"チョコレート・甘み",next:"result_porter",trail:"ポーター"},
+      {icon:"🌼",label:"ペールエール",sub:"柑橘ホップ・バランス系",next:"result_pale_ale",trail:"ペールエール"},
+      {icon:"🍷",label:"バーリーワイン",sub:"ハイアルコール・熟成感",next:"result_barleywine",trail:"バーリーワイン"},
+    ]},
+    {id:"origin_2d",title:"ドイツスタイルで？",sub:"",steps:2,step:2,feedback:"ドイツビールの精髄へ 🇩🇪",options:[
+      {icon:"🌾",label:"ヴァイツェン（白ビール）",sub:"バナナ・クローブ・無濾過",next:"result_wheat",trail:"ヴァイツェン"},
+      {icon:"🥂",label:"ピルスナー（ラガー）",sub:"クリーン・ノーブルホップ",next:"result_pilsner",trail:"ピルスナー"},
+      {icon:"☀️",label:"ヘレス（ミュンヘンラガー）",sub:"麦芽の甘み・まろやか",next:"result_helles",trail:"ヘレス"},
+      {icon:"🖤",label:"シュバルツ（黒ラガー）",sub:"すっきりした黒ビール",next:"result_schwarzbier",trail:"シュバルツ"},
+      {icon:"🐐",label:"ボック（強いラガー）",sub:"濃厚・高アルコール",next:"result_bock",trail:"ボック"},
+      {icon:"🍋",label:"ゴーゼ・ベルリナー",sub:"酸味・塩味系",next:"result_gose",trail:"サワー系"},
+    ]},
+    {id:"origin_2e",title:"日本のクラフトビールで？",sub:"",steps:2,step:2,feedback:"日本のクラフトへ 🇯🇵",options:[
+      {icon:"🍊",label:"フルーティー・IPA系",sub:"よなよな・ヘイジー系",next:"result_hazy",trail:"日本IPA系"},
+      {icon:"🌾",label:"ラガー・ピルスナー系",sub:"クリーンで飲みやすい",next:"result_pilsner",trail:"日本ラガー系"},
+      {icon:"🍋",label:"ゆず・和素材サワー系",sub:"和素材×酸味のユニーク系",next:"result_sour",trail:"和素材サワー"},
+      {icon:"🖤",label:"スタウト・ポーター系",sub:"コーヒー・チョコ・ロースト",next:"result_stout",trail:"日本スタウト系"},
+      {icon:"🌸",label:"セゾン・ベルジャン系",sub:"スパイシー・複雑・食中酒",next:"result_saison",trail:"日本ベルジャン系"},
+    ]},
+  ],
+};
+
+// ══════════════════════════════════════
+// STATE
+// ══════════════════════════════════════
+let exclusions = new Set();
+let trailItems = [];
+let qMap = {};
+let currentFlow = null;
+let styleDetailFrom = 'list'; // 'list' or 'chart'
+const tooltipEl = document.getElementById('tooltip-box');
+
+// ══════════════════════════════════════
+// EXCLUSION MODAL
+// ══════════════════════════════════════
+function openExclusion(){
+  const list = document.getElementById('ex-options-list');
+  list.innerHTML = '';
+  EXCLUSIONS.forEach(ex => {
+    const div = document.createElement('div');
+    div.className = 'ex-option';
+    div.innerHTML = `<div class="ex-checkbox ${exclusions.has(ex.id)?'checked':''}" id="ex-cb-${ex.id}"></div><div><div class="ex-text">${ex.label}</div><div class="ex-note">${ex.note}</div></div>`;
+    div.onclick = () => {
+      if(exclusions.has(ex.id)){exclusions.delete(ex.id);} else {exclusions.add(ex.id);}
+      document.getElementById('ex-cb-'+ex.id).className = 'ex-checkbox' + (exclusions.has(ex.id)?' checked':'');
+      updateExBadge();
+    };
+    list.appendChild(div);
+  });
+  document.getElementById('exclusion-modal').classList.add('open');
+}
+function closeExclusion(){
+  document.getElementById('exclusion-modal').classList.remove('open');
+}
+function updateExBadge(){
+  const b = document.getElementById('ex-count-badge');
+  b.textContent = exclusions.size > 0 ? exclusions.size+'件設定済み' : '設定';
+  b.style.background = exclusions.size > 0 ? '#C8762A' : '#888';
+}
+document.getElementById('exclusion-modal').addEventListener('click', function(e){
+  if(e.target === this) closeExclusion();
+});
+
+// ══════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════
+function show(id, dir='forward'){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active','screen-enter','screen-back'));
+  const el = document.getElementById('screen-'+id);
+  el.classList.add('active', dir==='forward'?'screen-enter':'screen-back');
+  el.scrollTop = 0;
+}
+
+function goBackFromDetail(){
+  if(styleDetailFrom==='chart') show('chart','back');
+  else show('list','back');
+}
+
+function goHome(){ trailItems=[]; show('home','back'); }
+
+// ══════════════════════════════════════
+// STEP PROGRESS
+// ══════════════════════════════════════
+function updateStepProgress(level, maxLevel){
+  const dotsEl = document.getElementById('step-dots');
+  const textEl = document.getElementById('step-text');
+  if(!dotsEl) return;
+  dotsEl.innerHTML = '';
+  for(let i=0; i<maxLevel; i++){
+    const d = document.createElement('div');
+    d.className = 'step-dot' + (i < level ? ' done' : i === level ? ' active' : '');
+    dotsEl.appendChild(d);
+  }
+  const msgs = ["質問に答えて絞り込んでいきます","方向性が見えてきました…","もう少し！","あなたの一本が決まります"];
+  if(textEl) textEl.textContent = msgs[Math.min(level, msgs.length-1)];
+}
+
+// ══════════════════════════════════════
+// FINDER
+// ══════════════════════════════════════
+function startFinder(flow){
+  currentFlow = flow;
+  qMap = {};
+  trailItems = [];
+  FLOWS[flow].forEach(q=>{ if(q.id) qMap[q.id]=q; });
+  const labels = {taste:'味わいから',mood:'気分から',food:'食事から',season:'季節から',abv:'度数から',color:'色から',origin:'産地から'};
+  document.getElementById('finder-flow-label').textContent = labels[flow]||'';
+  document.getElementById('finder-back-btn').onclick = ()=>{ trailItems=[]; show('home','back'); };
+  renderQ(FLOWS[flow][0]);
+  show('finder');
+}
+
+function renderQ(q){
+  document.getElementById('finder-q-title').textContent = q.title;
+  document.getElementById('finder-q-sub').textContent = q.sub||'';
+  updateStepProgress(q.step-1, q.steps);
+
+  // trail
+  const trailEl = document.getElementById('trail-display');
+  trailEl.innerHTML = trailItems.map(t=>`<span class="trail-chip"><span class="tc-icon">${t.icon}</span>${t.text}</span>`).join('');
+
+  // feedback
+  const fb = document.getElementById('feedback-bar');
+  if(q.feedback && trailItems.length > 0){
+    fb.textContent = q.feedback;
+    fb.style.display = 'block';
+    setTimeout(()=>{ fb.style.display='none'; }, 2200);
+  } else { fb.style.display='none'; }
+
+  // random tip
+  const tipEl = document.getElementById('tip-pill');
+  if(q.step === 2 && Math.random() > 0.3){
+    const tip = TIPS_RANDOM[Math.floor(Math.random()*TIPS_RANDOM.length)];
+    tipEl.innerHTML = '💡 ' + tip.text;
+    tipEl.style.display = 'block';
+  } else { tipEl.style.display = 'none'; }
+
+  // options
+  const list = document.getElementById('finder-options');
+  list.innerHTML = '';
+  q.options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-card';
+    btn.innerHTML = `<span class="opt-icon">${opt.icon}</span><div class="opt-text"><span class="opt-label">${opt.label}</span>${opt.sub?`<span class="opt-sub">${opt.sub}</span>`:''}</div>`;
+    btn.onclick = ()=>{
+      btn.classList.add('selected');
+      if(opt.trail) trailItems.push({icon:opt.icon, text:opt.trail});
+      setTimeout(()=>{
+        if(opt.next.startsWith('result_')){
+          const key = opt.next.replace('result_','');
+          showResult(key);
+        } else if(qMap[opt.next]){
+          renderQ(qMap[opt.next]);
+          document.getElementById('screen-finder').scrollTop=0;
+        }
+      }, 180);
+    };
+    list.appendChild(btn);
+  });
+}
+
+// ══════════════════════════════════════
+// TOOLTIP
+// ══════════════════════════════════════
+function bindTooltips(container){
+  container.querySelectorAll('[data-tip]').forEach(el=>{
+    el.addEventListener('click', e=>{
+      e.stopPropagation();
+      // 同じ要素を再タップ → 非表示
+      if(tooltipEl.style.display==='block' && tooltipEl._srcEl===el){
+        tooltipEl.style.display='none';
+        tooltipEl._srcEl=null;
+        return;
+      }
+      const tip = el.getAttribute('data-tip');
+      tooltipEl.textContent = tip;
+      tooltipEl.style.display = 'block';
+      tooltipEl._srcEl = el;
+      const r = el.getBoundingClientRect();
+      let left = r.left + r.width/2 - 110;
+      if(left < 8) left = 8;
+      if(left + 220 > window.innerWidth) left = window.innerWidth - 228;
+      tooltipEl.style.left = left + 'px';
+      const top = r.top - 10 - tooltipEl.offsetHeight;
+      tooltipEl.style.top = (top < 8 ? r.bottom + 8 : top) + 'px';
+    });
+  });
+}
+document.addEventListener('click', e=>{
+  if(tooltipEl && e.target!==tooltipEl && !e.target.hasAttribute('data-tip')){
+    tooltipEl.style.display='none';
+    tooltipEl._srcEl=null;
+  }
+});
+
+// ══════════════════════════════════════
+// DYNAMIC MATCH SCORE CALCULATION
+// trailItemsの選択内容から4軸スコアを動的算出
+// 軸: 苦み / フルーティー / ボディ感 / 飲みやすさ
+// ══════════════════════════════════════
+function calcMatchScores(s){
+  // trailから選択テキストを結合
+  const trail = trailItems.map(t=>t.text).join('　');
+
+  // ──── 各軸の「ユーザー期待値」を0-100で算出 ────
+  // 未選択時はnull（中立 → スタイル固有値を参照）
+
+  // 苦み期待
+  let bitterExp = null;
+  if(/超苦み|苦み強|ホップ爆弾|ウエストコースト|WestCoast|ダブルIPA|ホップ系|IBU/.test(trail)) bitterExp = 85;
+  else if(/苦み弱|苦くな|苦手|さっぱり|サワー|酸味|ゴーゼ|ベルリナ|軽快|ホップ弱/.test(trail)) bitterExp = 20;
+  else if(/苦み|ホップ|IPA/.test(trail)) bitterExp = 65;
+
+  // フルーティー期待
+  let fruityExp = null;
+  if(/トロピカル|ジューシー|ヘイジー|フルーティ|フルーツ|バナナ|柑橘|果実|ベリー|スパイシー|セゾン|ウィット/.test(trail)) fruityExp = 85;
+  else if(/ロースト|コーヒー|チョコ|スタウト|深み|ポーター/.test(trail)) fruityExp = 15;
+  else if(/フルーツ|果実|爽やか/.test(trail)) fruityExp = 65;
+
+  // ボディ期待
+  let bodyExp = null;
+  if(/重め|濃厚|ヘビー|インペリアル|バーリー|ドッペル|パストリー|冬|秋.*深み/.test(trail)) bodyExp = 85;
+  else if(/軽め|ライト|セッション|ゴクゴク|たくさん|夏|爽快|低.*アルコール/.test(trail)) bodyExp = 20;
+  else if(/ボディ|コク|重さ/.test(trail)) bodyExp = 50;
+
+  // 飲みやすさ期待
+  let easyExp = null;
+  if(/飲みやす|たくさん|セッション|入門|初めて|さっぱり|軽め|低.*度数/.test(trail)) easyExp = 85;
+  else if(/個性|複雑|高.*アルコール|マニア|インペリアル|未体験|バーリー/.test(trail)) easyExp = 20;
+
+  // ──── スタイル固有値を0-100に正規化 ────
+  function bodyScore(b){
+    const m={'ライト':1,'ライト〜ミディアム':2,'ミディアム〜ライト':2,'ミディアム':3,
+             'フル〜ミディアム':4,'ミディアム〜フル':4,'フル':5,'フル（最大）':5};
+    return ((m[b]||3)-1)/4*100; // 0-100
+  }
+  const sIbu    = Math.min(100, (s.ibu||30));
+  const sBody   = bodyScore(s.body);
+  const sFruity = s.scores ? Math.min(100, (s.scores.fsrc||5)*10) : 50;
+  const sEasy   = Math.max(5, 100 - sIbu*0.35 - (s.abv_num||5)*3.5 - sBody*0.2);
+
+  // ──── 期待値とスタイル値を照合してスコア算出 ────
+  // 期待値がある → 近いほど高スコア
+  // 期待値がない → スタイルが「良い値（上位）」であるほど加点
+  function calcAxis(exp, styleVal){
+    if(exp !== null){
+      const diff = Math.abs(exp - styleVal);
+      return Math.round(Math.max(20, 100 - diff * 0.9));
+    }
+    // 期待値なし：スタイル固有値を60-85の範囲にマップ
+    return Math.round(60 + styleVal * 0.25);
+  }
+
+  return {
+    '苦み':      calcAxis(bitterExp, sIbu),
+    'フルーティー': calcAxis(fruityExp, sFruity),
+    'ボディ感':   calcAxis(bodyExp, sBody),
+    '飲みやすさ':  calcAxis(easyExp, sEasy),
+  };
+}
+
+// ══════════════════════════════════════
+// CHECK EXCLUSION → FALLBACK
+// ══════════════════════════════════════
+function resolveStyle(key){
+  const s = STYLES[key];
+  if(!s) return key;
+  const blocked = s.exclusions && s.exclusions.some(ex => exclusions.has(ex));
+  if(!blocked) return key;
+  // find fallback from next list
+  for(const nk of (s.next||[])){
+    const ns = STYLES[nk];
+    if(ns && !(ns.exclusions||[]).some(ex=>exclusions.has(ex))) return nk;
+  }
+  return 'amber'; // ultimate fallback
+}
+
+// ══════════════════════════════════════
+// RESULT
+// ══════════════════════════════════════
+function showResult(rawKey){
+  const key = resolveStyle(rawKey);
+  const s = STYLES[key];
+  const wasRedirected = key !== rawKey;
+
+  const ibuPct = Math.round((s.ibu/100)*100);
+  const dynMatches = calcMatchScores(s);
+  const matchKeys = Object.keys(dynMatches);
+
+  // Trail summary
+  const trailHtml = trailItems.length > 0 ? `
+    <div class="trail-summary">
+      <div class="ts-label">あなたの選んだ経路</div>
+      <div class="trail-arrow">
+        ${trailItems.map((t,i)=>`<span class="ta-item">${t.icon} ${t.text}</span>${i<trailItems.length-1?'<span class="ta-sep">›</span>':''}`).join('')}
+      </div>
+    </div>` : '';
+
+  // Redirect notice
+  const redirectHtml = wasRedirected ? `<div style="background:#FFF4E0;border:1px solid #E8C97A;border-radius:12px;padding:10px 14px;font-size:12px;color:#7A4A10;margin-bottom:14px;">⚡ 除外設定により、代替スタイルをご提案しています</div>` : '';
+
+  // Tooltip-able tags
+  function makeTipTag(text, tipMap, cls=''){
+    const tip = (tipMap && tipMap[text]) || TIPS_BANK[text];
+    if(tip) return `<span class="tag${cls?' '+cls:''}" data-tip="${tip}">${text} ⓘ</span>`;
+    return `<span class="tag${cls?' '+cls:''}">${text}</span>`;
+  }
+
+  const hopTags = s.hops.map(h=>makeTipTag(h, s.tips, 'hop')).join('');
+  const yeastTags = s.yeast.map(y=>makeTipTag(y, s.tips, 'yeast')).join('');
+  const brewTags = s.brewing.map(b=>makeTipTag(b, s.tips)).join('');
+  const pairTags = s.pairings.map(p=>typeof p==='object'?`<div class="pair-item"><span class="pair-food">${p.food}</span><span class="pair-reason">${p.reason}</span></div>`:`<span class="tag">${p}</span>`).join('');
+  const charTags = s.tags.map(t=>`<span class="tag">${t}</span>`).join('');
+
+  // Breweries
+  const breweryCards = s.breweries.map(b=>`
+    <div class="brewery-card">
+      <div class="bc-flag">${b.flag}</div>
+      <div class="bc-name">${b.name}</div>
+      <div class="bc-beer">「${b.beer}」</div>
+      <div class="bc-country">${b.country}</div>
+      <div class="bc-note">${b.note}</div>
+    </div>`).join('');
+
+  // Next recommendations
+  const nextCards = (s.next||[]).map(nk=>{
+    const ns = STYLES[nk];
+    if(!ns) return '';
+    const reason = s.nextReasons && s.nextReasons[nk] ? s.nextReasons[nk] : '';
+    return `<div class="next-card" onclick="showResult('${nk}')">
+      <span class="nc-icon">${ns.icon}</span>
+      <span class="nc-name">${ns.name}</span>
+      <span class="nc-reason">${reason}</span>
+    </div>`;
+  }).join('');
+
+  // Match scores (dynamic)
+  const matchBars = matchKeys.map(k=>`
+    <div class="match-row">
+      <div class="match-label">${k}</div>
+      <div class="match-track"><div class="match-fill" style="width:0%" data-pct="${dynMatches[k]}"></div></div>
+      <div class="match-pct">${dynMatches[k]}%</div>
+    </div>`).join('');
+
+  document.getElementById('result-content').innerHTML = `
+    ${redirectHtml}
+    <div class="diagnosis-card">
+      <span class="dc-badge">${s.badge}</span>
+      <div class="dc-type">あなたのビールタイプ</div>
+      <div class="dc-name">${s.full}</div>
+      <div class="dc-desc">${s.desc}</div>
+    </div>
+    ${trailHtml}
+    <div class="match-section">
+      <div class="sec-title">あなたの好みとのマッチ度</div>
+      <div style="font-size:10px;color:var(--text3);margin-bottom:8px;">質問への回答をもとに算出。苦みやフルーティーさへの期待度と、このスタイルの特性がどれだけ一致しているかを示します。</div>
+      ${matchBars}
+    </div>
+    <div class="spec-grid">
+      <div class="spec-cell"><div class="spec-label">アルコール度数</div><div class="spec-val">${s.abv}</div></div>
+      <div class="spec-cell"><div class="spec-label">ボディ感</div><div class="spec-val">${s.body}</div></div>
+      <div class="spec-cell"><div class="spec-label">フィニッシュ</div><div class="spec-val">${s.finish}</div></div>
+      <div class="spec-cell">
+        <div class="spec-label"><span data-tip="International Bitterness Units。ビールの苦さの単位。数値が高いほど苦い。一般的なビールは10〜20、IPAは40〜70。">IBU</span> 苦みレベル</div>
+        <div class="spec-val" style="font-size:13px;margin-bottom:4px">${s.ibu_range}</div>
+        <div class="ibu-track"><div class="ibu-fill" style="width:${ibuPct}%"></div></div>
+      </div>
+    </div>
+    <div class="tag-section">
+      <div class="ts-head">キャラクター</div>
+      <div class="tag-row">${charTags}</div>
+    </div>
+    <div class="tag-section">
+      <div class="ts-head">主要ホップ <span style="font-size:10px;color:var(--text3)">（タップで解説）</span></div>
+      <div class="tag-row">${hopTags}</div>
+    </div>
+    <div class="tag-section">
+      <div class="ts-head">酵母 <span style="font-size:10px;color:var(--text3)">（タップで解説）</span></div>
+      <div class="tag-row">${yeastTags}</div>
+    </div>
+    <div class="tag-section">
+      <div class="ts-head">醸造技術 <span style="font-size:10px;color:var(--text3)">（タップで解説）</span></div>
+      <div class="tag-row">${brewTags}</div>
+    </div>
+    <div class="tag-section">
+      <div class="ts-head">おすすめペアリング</div>
+      <div class="tag-row">${pairTags}</div>
+    </div>
+    <div class="brewery-section">
+      <div class="sec-title">世界のおすすめ銘柄</div>
+      <div class="brewery-scroll">${breweryCards}</div>
+    </div>
+    <div class="next-section">
+      <div class="sec-title">次に挑戦するなら</div>
+      <div class="next-row">${nextCards}</div>
+    </div>
+    <div class="action-row">
+      <button class="btn" onclick="goHome()">最初から</button>
+      <button class="btn primary" onclick="shareResult('${key}')">結果をシェア 📤</button>
+    </div>
+    <div style="height:20px;"></div>
+  `;
+
+  show('result');
+
+  // Animate match bars
+  setTimeout(()=>{
+    document.querySelectorAll('.match-fill').forEach(el=>{
+      el.style.width = el.getAttribute('data-pct') + '%';
+    });
+  }, 300);
+
+  // Bind tooltips
+  bindTooltips(document.getElementById('result-content'));
+}
+
+// ══════════════════════════════════════
+// SHARE
+// ══════════════════════════════════════
+function shareResult(key){
+  const s = STYLES[key];
+  const text = `🍺 Craft Beer Guide 診断結果\n「${s.full}」タイプ\n${s.badge} / ABV ${s.abv}\n\n${s.desc.slice(0,60)}…\n\n#クラフトビール #CraftBeer`;
+  if(navigator.share){
+    navigator.share({title:'Craft Beer Guide', text:text}).catch(()=>{});
+  } else {
+    navigator.clipboard.writeText(text).then(()=>{
+      alert('結果をコピーしました！SNSに貼り付けてシェアしてください。');
+    }).catch(()=>{
+      alert('シェア:\n\n'+text);
+    });
+  }
+}
+
+// ══════════════════════════════════════
+// REVERSE LOOKUP
+// ══════════════════════════════════════
+function showChart(){
+  show('chart');
+  initChartScreen();
+}
+
+function showList(){
+  show('list');
+  buildStyleList();
+}
+
+// ══ STYLE LIST（象限グループ別） ══
+function buildStyleList(){
+  const quads = [
+    {label:'🟢 苦み弱め × フルーティー', bg:'#e8f7f1', hc:'#1a7a52',
+     keys:['wheat','witbier','hazy','gose','berliner','sour','helles','session_ipa']},
+    {label:'🟡 苦み強め × フルーティー', bg:'#fef3e2', hc:'#8a5800',
+     keys:['pale_ale','ipa','wcipa','dipa','cold_ipa','ipl']},
+    {label:'🔵 苦み弱め × 深みのある', bg:'#e6f0fc', hc:'#1050a0',
+     keys:['pilsner','schwarzbier','porter','oatmeal_stout','milk_stout','bock','amber','saison','tripel','barleywine']},
+    {label:'🔴 苦み強め × 深みのある', bg:'#fdecea', hc:'#a02818',
+     keys:['black_ipa','stout','imperial_stout','pastry_stout']},
+  ];
+  const el = document.getElementById('list-content');
+  el.innerHTML = quads.map(q => {
+    const items = q.keys.filter(k => STYLES[k]);
+    return `<div style="margin-bottom:18px;">
+      <div style="font-size:13px;font-weight:700;padding:7px 12px;border-radius:8px 8px 0 0;
+        background:${q.bg};color:${q.hc};display:flex;justify-content:space-between;align-items:center;">
+        <span>${q.label}</span>
+        <span style="font-size:11px;font-weight:400;opacity:.7;">${items.length}スタイル</span>
+      </div>
+      ${items.map(key => {
+        const s=STYLES[key];
+        const en=(s.full.match(/（(.+?)）/))?.[1]||'';
+        return `<div style="background:#fff;border:1px solid #e8e6e0;border-top:none;
+          padding:10px 12px;display:flex;gap:10px;align-items:center;">
+          <span style="width:10px;height:10px;border-radius:50%;flex-shrink:0;background:${catColorFor(key)}"></span>
+          <div style="flex:1;cursor:pointer;" onclick="openStyleDirect('${key}')">
+            <div style="font-weight:700;font-size:14px;">${s.name}</div>
+            <div style="font-size:11px;color:#999;margin-top:1px;">${en}</div>
+          </div>
+          <div style="text-align:right;flex-shrink:0;margin-right:6px;">
+            <div style="font-size:12px;font-weight:600;color:#444;">${s.abv}</div>
+            <div style="font-size:11px;color:#bbb;">IBU ${s.ibu}</div>
+          </div>
+          <div style="cursor:pointer;padding:4px 7px;border-radius:6px;background:rgba(200,118,42,.1);font-size:11px;color:#C8762A;flex-shrink:0;" onclick="showChart()" title="チャートで見る">📊</div>
+        </div>`;
+      }).join('')}
+    </div>`;
+  }).join('') + '<p style="font-size:11px;color:#bbb;text-align:center;padding:10px 0 4px;">ABV = アルコール度数　IBU = 苦さの指標</p>';
+}
+
+function catColorFor(key){
+  const m = {
+    pale_ale:'#C8762A',ipa:'#C8762A',wcipa:'#C8762A',hazy:'#E8923C',
+    session_ipa:'#D4860A',dipa:'#A85010',cold_ipa:'#3B8BD4',black_ipa:'#3A2010',
+    pilsner:'#3B8BD4',helles:'#5AA0D4',schwarzbier:'#1C3A6A',bock:'#5060A0',ipl:'#3B6AB4',
+    stout:'#1C1008',oatmeal_stout:'#3D2010',milk_stout:'#6A3828',
+    imperial_stout:'#100808',pastry_stout:'#5A2818',porter:'#4A2810',
+    wheat:'#D4960A',witbier:'#C8A020',saison:'#A87820',tripel:'#8A6010',
+    gose:'#D4537E',berliner:'#E04080',sour:'#C03060',
+    amber:'#A85E20',barleywine:'#8A3010',
+  };
+  return m[key]||'#C8762A';
+}
+
+function openStyleDirect(key){
+  styleDetailFrom='list';
+  trailItems=[];
+  document.getElementById('style-detail-content').innerHTML='';
+  buildDetailContent(key);
+  const btn=document.getElementById('style-detail-back-btn');
+  if(btn) btn.textContent='← スタイル一覧';
+  show('style-detail');
+}
+
+// ══ STYLE CHART（Canvas散布図） ══
+const CHART_AXES = [
+  {id:'bitter_fruity', label:'苦み × フルーティさ',
+   desc:'ホップの苦みとフルーティさの分布。IPAは右上、サワーは左上、スタウトは左下に集まる。',
+   xKey:'hop', xLeft:'苦み弱', xRight:'苦み強',
+   yKey:'fsrc', yBottom:'非フルーティ', yTop:'フルーティ',
+   qColors:['rgba(40,130,210,.09)','rgba(30,170,100,.09)','rgba(150,80,30,.08)','rgba(210,140,20,.09)']},
+  {id:'abv_body', label:'度数 × ボディ感',
+   desc:'アルコール度数とビールの重さ（ボディ）の分布。セッション系は左下、インペリアル系は右上へ。',
+   xKey:'sweet', xLeft:'低度数・ライト', xRight:'高度数・ヘビー',
+   yKey:'malt',  yBottom:'軽い', yTop:'重い',
+   qColors:['rgba(40,130,210,.09)','rgba(210,140,20,.09)','rgba(30,170,100,.09)','rgba(150,80,30,.09)']},
+  {id:'complex_easy', label:'複雑さ × 飲みやすさ',
+   desc:'味の複雑さと飲みやすさの分布。両立するスタイルと、専門性が高いスタイルがわかる。',
+   xKey:'fsrc', xLeft:'シンプル', xRight:'複雑・個性的',
+   yKey:'hop',  yBottom:'重い・難しい', yTop:'軽い・飲みやすい',
+   qColors:['rgba(210,70,40,.08)','rgba(210,140,20,.09)','rgba(40,130,210,.09)','rgba(30,170,100,.09)']},
+  {id:'malt_hop', label:'モルト感 × ホップ感',
+   desc:'麦芽とホップのバランス。モルト強なら熟した果実・ドライフルーツ、ホップ強なら柑橘・南国系の香り。',
+   xKey:'malt', xLeft:'モルト弱', xRight:'モルト強',
+   yKey:'hop',  yBottom:'ホップ弱', yTop:'ホップ強',
+   qColors:['rgba(40,130,210,.09)','rgba(30,170,100,.09)','rgba(150,80,30,.09)','rgba(210,140,20,.09)']},
+];
+let chartAxisIdx=0, chartScale=1, chartOx=0, chartOy=0, chartDots=[], chartHighlight=null;
+let chartCanvas=null, chartWrap=null, chartCtx=null;
+
+function initChartScreen(){
+  chartWrap = document.getElementById('chart-pan-wrap');
+  if(!chartCanvas){
+    chartCanvas = document.createElement('canvas');
+    chartCanvas.id = 'scatter-canvas';
+    chartCanvas.style.cssText = 'position:absolute;top:0;left:0;';
+    chartWrap.appendChild(chartCanvas);
+    chartCtx = chartCanvas.getContext('2d');
+    bindChartEvents();
+  }
+  // 軸切り替えボタン（hintバーの下に挿入）
+  const hintEl = document.getElementById('chart-hint');
+  if(!document.getElementById('chart-axis-tabs')){
+    const tabs = document.createElement('div');
+    tabs.id = 'chart-axis-tabs';
+    tabs.style.cssText = 'display:flex;gap:5px;flex-wrap:wrap;padding:6px 10px;background:#fff;border-bottom:1px solid #e8e6e0;align-items:center;';
+    CHART_AXES.forEach((a,i)=>{
+      const btn = document.createElement('button');
+      btn.textContent = a.label;
+      btn.style.cssText = 'font-size:10px;padding:4px 8px;border-radius:7px;border:1px solid;cursor:pointer;font-family:inherit;white-space:nowrap;';
+      btn.onclick = ()=>{ chartAxisIdx=i; updateAxisTabs(); drawChart(); };
+      btn.dataset.idx = i;
+      tabs.appendChild(btn);
+    });
+
+    hintEl.parentNode.insertBefore(tabs, hintEl.nextSibling);
+  }
+  updateAxisTabs();
+  chartInitCanvas();
+  buildChartLegend();
+}
+
+
+function highlightChartDot(key){
+  if(chartHighlight===key){
+    // 2回タップ → スタイル詳細へ遷移
+    openStyleFromChart(key);
+    return;
+  }
+  // 1回タップ → ハイライト
+  chartHighlight=key;
+  document.querySelectorAll('[id^="legend-item-"]').forEach(el=>{
+    const isTarget = el.id===`legend-item-${key}`;
+    el.style.background = isTarget ? 'rgba(200,118,42,.12)' : '#fff';
+    el.style.borderColor = isTarget ? '#C8762A' : '#e8e6e0';
+    el.style.fontWeight = isTarget ? '600' : 'normal';
+  });
+  drawChart();
+  // スクロールしてハイライト項目を見えるようにする
+  const target = document.getElementById(`legend-item-${key}`);
+  if(target) target.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+function buildChartLegend(){
+  const CHART_GROUPS_LEGEND=[
+    {label:'🌿 ホッピー系', keys:['pale_ale','ipa','wcipa','hazy','session_ipa','dipa','cold_ipa','black_ipa']},
+    {label:'🌾 ラガー系',   keys:['pilsner','helles','schwarzbier','bock','ipl']},
+    {label:'🖤 ロースト系', keys:['stout','oatmeal_stout','milk_stout','imperial_stout','pastry_stout','porter']},
+    {label:'🍊 ベルジャン・小麦系', keys:['wheat','witbier','saison','tripel']},
+    {label:'🍋 サワー・酸味系', keys:['gose','berliner','sour']},
+    {label:'🍂 モルト系',   keys:['amber','barleywine']},
+  ];
+  const el=document.getElementById('chart-legend-list');
+  if(!el) return;
+  let num=1, html='';
+  CHART_GROUPS_LEGEND.forEach(g=>{
+    html+=`<div style="font-size:10px;font-weight:600;color:#9A7A60;text-transform:uppercase;letter-spacing:.06em;margin:8px 0 4px;">${g.label}</div>`;
+    html+=`<div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:4px;">`;
+    g.keys.forEach(key=>{
+      const s=STYLES[key]; if(!s) return;
+      const en=(s.full.match(/（(.+?)）/))?.[1]||'';
+      const n2=num++;
+      html+=`<div onclick="highlightChartDot('${key}')" style="display:flex;align-items:center;gap:5px;background:#fff;border:1px solid #e8e6e0;border-radius:6px;padding:3px 7px;cursor:pointer;min-width:calc(50% - 4px);transition:background .15s;" id="legend-item-${key}">
+        <span style="width:16px;height:16px;border-radius:50%;background:${catColorFor(key)};color:#fff;font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${n2}</span>
+        <div><div style="font-size:11px;font-weight:600;">${s.name}</div><div style="font-size:9px;color:#999;">${en}</div></div>
+      </div>`;
+    });
+    html+='</div>';
+  });
+  el.innerHTML=html;
+}
+
+
+function updateAxisTabs(){
+  const tabs = document.querySelectorAll('#chart-axis-tabs button');
+  tabs.forEach((btn,i)=>{
+    const active = i===chartAxisIdx;
+    btn.style.background = active?'#C8762A':'#FFFDF9';
+    btn.style.color       = active?'#fff':'#9A7A60';
+    btn.style.borderColor = active?'#C8762A':'rgba(120,80,30,0.2)';
+  });
+  const hint = document.getElementById('chart-hint');
+  if(hint) hint.textContent = CHART_AXES[chartAxisIdx].desc + '　／　ドラッグで移動・ピンチで拡縮・ドットをタップで詳細';
+}
+
+const VSIZE=960, PAD=72, CW=VSIZE-PAD*2;
+function cc(v){ return PAD+v*CW; }
+
+function chartInitCanvas(){
+  const dpr=devicePixelRatio||1;
+  chartCanvas.width=VSIZE*dpr; chartCanvas.height=VSIZE*dpr;
+  chartCanvas.style.width=VSIZE+'px'; chartCanvas.style.height=VSIZE+'px';
+  chartCtx.scale(dpr,dpr);
+  drawChart();
+  chartScale=chartWrap.clientWidth/VSIZE; chartOx=0; chartOy=0; applyChartT();
+}
+
+function applyChartT(){
+  const vw=chartWrap.clientWidth, vh=chartWrap.clientHeight;
+  chartOx=Math.min(0,Math.max(chartOx,vw-VSIZE*chartScale));
+  chartOy=Math.min(0,Math.max(chartOy,vh-VSIZE*chartScale));
+  chartCanvas.style.transform=`translate(${chartOx}px,${chartOy}px) scale(${chartScale})`;
+  chartCanvas.style.transformOrigin='0 0';
+}
+
+function drawChart(){
+  if(!chartCtx) return;
+  const axis=CHART_AXES[chartAxisIdx];
+  const ctx=chartCtx;
+  ctx.clearRect(0,0,VSIZE,VSIZE);
+  // 象限色
+  const qc=axis.qColors;
+  ctx.fillStyle=qc[0]; ctx.fillRect(cc(0),cc(0),CW/2,CW/2);
+  ctx.fillStyle=qc[1]; ctx.fillRect(cc(.5),cc(0),CW/2,CW/2);
+  ctx.fillStyle=qc[2]; ctx.fillRect(cc(0),cc(.5),CW/2,CW/2);
+  ctx.fillStyle=qc[3]; ctx.fillRect(cc(.5),cc(.5),CW/2,CW/2);
+  // 中央破線
+  ctx.setLineDash([4,6]); ctx.strokeStyle='rgba(0,0,0,.1)'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(cc(.5),cc(0)); ctx.lineTo(cc(.5),cc(1)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(cc(0),cc(.5)); ctx.lineTo(cc(1),cc(.5)); ctx.stroke();
+  ctx.setLineDash([]);
+  // 軸矢印
+  function arrow(x1,y1,x2,y2){
+    ctx.strokeStyle='#bbb'; ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+    const a=Math.atan2(y2-y1,x2-x1);
+    ctx.beginPath(); ctx.moveTo(x2,y2);
+    ctx.lineTo(x2-9*Math.cos(a-.4),y2-9*Math.sin(a-.4));
+    ctx.lineTo(x2-9*Math.cos(a+.4),y2-9*Math.sin(a+.4));
+    ctx.closePath(); ctx.fillStyle='#bbb'; ctx.fill();
+  }
+  arrow(cc(0)-6,cc(.5),cc(1)+6,cc(.5));
+  arrow(cc(.5),cc(1)+6,cc(.5),cc(0)-6);
+  // 軸ラベル
+  ctx.font='bold 15px -apple-system,"Hiragino Sans",sans-serif'; ctx.fillStyle='#999';
+  ctx.textAlign='right';  ctx.fillText(axis.xLeft,  cc(0)-10, cc(.5)+5);
+  ctx.textAlign='left';   ctx.fillText(axis.xRight, cc(1)+10, cc(.5)+5);
+  ctx.textAlign='center'; ctx.fillText(axis.yTop,    cc(.5), cc(0)-12);
+  ctx.textAlign='center'; ctx.fillText(axis.yBottom, cc(.5), cc(1)+20);
+  // ドット（番号丸 + ラベル）
+  const R=8;
+  chartDots=[];
+  Object.keys(STYLES).forEach(key=>{
+    const s=STYLES[key];
+    if(!s.scores) return;
+    const xv=s.scores[axis.xKey], yv=s.scores[axis.yKey];
+    if(xv==null||yv==null) return;
+    const px=cc((xv-1)/9), py=cc(1-(yv-1)/9);
+    const color=catColorFor(key);
+    // 白縁
+    ctx.beginPath(); ctx.arc(px,py,R+2.5,0,Math.PI*2);
+    ctx.fillStyle='rgba(255,255,255,.7)'; ctx.fill();
+    // 色丸
+    ctx.beginPath(); ctx.arc(px,py,R,0,Math.PI*2);
+    ctx.fillStyle=color; ctx.fill();
+    ctx.strokeStyle='#fff'; ctx.lineWidth=1.8; ctx.stroke();
+    chartDots.push({px,py,r:R,key,name:s.name,full:s.full,abv:s.abv,ibu:s.ibu_range});
+  });
+  // 番号/銘柄モード
+  const CHART_GROUPS_D=[
+    {keys:['pale_ale','ipa','wcipa','hazy','session_ipa','dipa','cold_ipa','black_ipa']},
+    {keys:['pilsner','helles','schwarzbier','bock','ipl']},
+    {keys:['stout','oatmeal_stout','milk_stout','imperial_stout','pastry_stout','porter']},
+    {keys:['wheat','witbier','saison','tripel']},
+    {keys:['gose','berliner','sour']},
+    {keys:['amber','barleywine']},
+  ];
+  const numMap={};
+  let nn=1;
+  CHART_GROUPS_D.forEach(g=>g.keys.forEach(k=>{numMap[k]=nn++;}));
+
+  // スタイルモード：番号丸のみ（ハイライト対応）
+  chartDots.forEach(d=>{
+    const num=numMap[d.key];
+    if(!num) return;
+    const isHL = chartHighlight===d.key;
+    const r2 = isHL ? 18 : 13;
+    if(isHL){
+      ctx.beginPath(); ctx.arc(d.px,d.py,r2+5,0,Math.PI*2);
+      ctx.fillStyle='rgba(200,118,42,.28)'; ctx.fill();
+    }
+    ctx.beginPath(); ctx.arc(d.px,d.py,r2+2,0,Math.PI*2);
+    ctx.fillStyle='rgba(255,255,255,.85)'; ctx.fill();
+    ctx.beginPath(); ctx.arc(d.px,d.py,r2,0,Math.PI*2);
+    ctx.fillStyle=catColorFor(d.key); ctx.fill();
+    ctx.strokeStyle='#fff'; ctx.lineWidth=1.8; ctx.stroke();
+    ctx.font=`bold ${isHL?12:10}px DM Sans,-apple-system,sans-serif`;
+    ctx.fillStyle='#fff'; ctx.textAlign='center';
+    ctx.fillText(String(num),d.px,d.py+(isHL?4.5:3.5));
+  });
+}
+
+function bindChartEvents(){
+  let lastDist=null,dragStart=null,dragOri=null;
+  chartWrap.addEventListener('touchstart',e=>{
+    if(e.touches.length===2){
+      lastDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+      dragStart=null;
+    } else {
+      dragStart={x:e.touches[0].clientX,y:e.touches[0].clientY};
+      dragOri={ox:chartOx,oy:chartOy}; lastDist=null;
+    }
+  },{passive:true});
+  chartWrap.addEventListener('touchmove',e=>{
+    if(e.touches.length===2&&lastDist!==null){
+      const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+      const cx=(e.touches[0].clientX+e.touches[1].clientX)/2;
+      const cy=(e.touches[0].clientY+e.touches[1].clientY)/2;
+      const ns=Math.min(4,Math.max(0.8,chartScale*d/lastDist));
+      chartOx=cx-(cx-chartOx)*(ns/chartScale); chartOy=cy-(cy-chartOy)*(ns/chartScale);
+      chartScale=ns; lastDist=d; applyChartT();
+    } else if(e.touches.length===1&&dragStart){
+      chartOx=dragOri.ox+(e.touches[0].clientX-dragStart.x);
+      chartOy=dragOri.oy+(e.touches[0].clientY-dragStart.y);
+      applyChartT();
+    }
+  },{passive:true});
+  chartWrap.addEventListener('touchend',e=>{
+    if(e.changedTouches.length===1&&dragStart){
+      const dx=e.changedTouches[0].clientX-dragStart.x;
+      const dy=e.changedTouches[0].clientY-dragStart.y;
+      if(Math.hypot(dx,dy)<8){
+        const tx=(e.changedTouches[0].clientX-chartOx)/chartScale;
+        const ty=(e.changedTouches[0].clientY-chartOy)/chartScale;
+        const hit=chartDots.find(d=>(tx-d.px)**2+(ty-d.py)**2<=(d.r+10)**2);
+        if(hit) showChartPopup(hit,e.changedTouches[0].clientX,e.changedTouches[0].clientY);
+        else hideChartPopup();
+      }
+    }
+    lastDist=null; dragStart=null;
+  },{passive:true});
+  let mDrag=null;
+  chartWrap.addEventListener('mousedown',e=>{mDrag={x:e.clientX,y:e.clientY,ox:chartOx,oy:chartOy};});
+  window.addEventListener('mousemove',e=>{
+    if(!mDrag) return;
+    chartOx=mDrag.ox+(e.clientX-mDrag.x); chartOy=mDrag.oy+(e.clientY-mDrag.y); applyChartT();
+  });
+  window.addEventListener('mouseup',e=>{
+    if(mDrag){
+      if(Math.hypot(e.clientX-mDrag.x,e.clientY-mDrag.y)<5){
+        const tx=(e.clientX-chartOx)/chartScale, ty=(e.clientY-chartOy)/chartScale;
+        const hit=chartDots.find(d=>(tx-d.px)**2+(ty-d.py)**2<=(d.r+8)**2);
+        if(hit) showChartPopup(hit,e.clientX,e.clientY); else hideChartPopup();
+      }
+      mDrag=null;
+    }
+  });
+  chartWrap.addEventListener('wheel',e=>{
+    e.preventDefault();
+    const f=e.deltaY<0?1.12:.9;
+    const ns=Math.min(4,Math.max(0.8,chartScale*f));
+    chartOx=e.clientX-(e.clientX-chartOx)*(ns/chartScale);
+    chartOy=e.clientY-(e.clientY-chartOy)*(ns/chartScale);
+    chartScale=ns; applyChartT();
+  },{passive:false});
+  document.addEventListener('touchstart',e=>{
+    if(chartCanvas&&e.target!==chartCanvas) hideChartPopup();
+  },{passive:true});
+  window.addEventListener('resize',()=>{
+    chartScale=chartWrap.clientWidth/VSIZE; chartOx=0; chartOy=0; applyChartT();
+  });
+}
+
+let chartPopupEl=null;
+function showChartPopup(d,cx,cy){
+  if(!chartPopupEl){
+    chartPopupEl=document.createElement('div');
+    chartPopupEl.style.cssText='display:none;position:fixed;background:rgba(20,20,20,.9);color:#fff;font-size:13px;padding:9px 13px;border-radius:10px;pointer-events:none;max-width:230px;line-height:1.6;z-index:2000;box-shadow:0 2px 12px rgba(0,0,0,.3)';
+    document.body.appendChild(chartPopupEl);
+  }
+  chartPopupEl.innerHTML=`<strong style="font-size:14px;display:block;margin-bottom:2px;cursor:pointer;" onclick="openStyleFromChart('${d.key}');hideChartPopup();">${d.name} →</strong>${d.full}<br><span style="color:#aaa;font-size:11px">ABV ${d.abv}　IBU ${d.ibu}</span><br><span style="color:#C8762A;font-size:11px;cursor:pointer;" onclick="openStyleFromChart('${d.key}');hideChartPopup();">詳細を見る</span>`;
+  chartPopupEl.style.display='block';
+  const tw=chartPopupEl.offsetWidth, th=chartPopupEl.offsetHeight;
+  let lx=cx+14, ly=cy-th/2;
+  if(lx+tw>window.innerWidth-8) lx=cx-tw-14;
+  if(ly<8) ly=8;
+  if(ly+th>window.innerHeight-8) ly=window.innerHeight-th-8;
+  chartPopupEl.style.left=lx+'px'; chartPopupEl.style.top=ly+'px';
+}
+function hideChartPopup(){ if(chartPopupEl) chartPopupEl.style.display='none'; }
+
+
+function buildDetailContent(key){
+  const s = STYLES[key];
+  const ibuPct = Math.round((s.ibu/100)*100);
+  const hopTags = s.hops.map(h=>{
+    const tip = s.tips && s.tips[h];
+    return tip ? `<span class="tag hop" data-tip="${tip}">${h} ?</span>` : `<span class="tag hop">${h}</span>`;
+  }).join('');
+  const yeastTags = s.yeast.map(y=>{
+    const tip = s.tips && s.tips[y];
+    return tip ? `<span class="tag yeast" data-tip="${tip}">${y} ?</span>` : `<span class="tag yeast">${y}</span>`;
+  }).join('');
+  const brewTags = s.brewing.map(b=>{
+    const tip = s.tips && s.tips[b];
+    return tip ? `<span class="tag" data-tip="${tip}">${b} ?</span>` : `<span class="tag">${b}</span>`;
+  }).join('');
+  const breweryCards = s.breweries.map(b=>`
+    <div class="brewery-card">
+      <div class="bc-flag">${b.flag}</div>
+      <div class="bc-name">${b.name}</div>
+      <div class="bc-beer">「${b.beer}」</div>
+      <div class="bc-country">${b.country}</div>
+      <div class="bc-note">${b.note}</div>
+    </div>`).join('');
+  const nextCards = (s.next||[]).map(nk=>{
+    const ns = STYLES[nk];
+    if(!ns) return '';
+    const reason = s.nextReasons && s.nextReasons[nk] ? s.nextReasons[nk] : '';
+    return `<div class="next-card" onclick="buildDetailContent('${nk}');document.getElementById('screen-style-detail').scrollTop=0;">
+      <span class="nc-icon">${ns.icon}</span>
+      <span class="nc-name">${ns.name}</span>
+      <span class="nc-reason">${reason}</span>
+    </div>`;
+  }).join('');
+
+  const container = document.getElementById('style-detail-content');
+  container.innerHTML = `
+    <div class="diagnosis-card" style="margin-bottom:16px;">
+      <span class="dc-badge">${s.badge}</span>
+      <div class="dc-name">${s.full}</div>
+      <div class="dc-desc">${s.desc}</div>
+    </div>
+    <div class="spec-grid">
+      <div class="spec-cell"><div class="spec-label">アルコール度数</div><div class="spec-val">${s.abv}</div></div>
+      <div class="spec-cell"><div class="spec-label">ボディ感</div><div class="spec-val">${s.body}</div></div>
+      <div class="spec-cell"><div class="spec-label">フィニッシュ</div><div class="spec-val">${s.finish}</div></div>
+      <div class="spec-cell">
+        <div class="spec-label"><span data-tip="International Bitterness Units。ビールの苦さの単位。">IBU</span> 苦みレベル</div>
+        <div class="spec-val" style="font-size:13px;margin-bottom:4px">${s.ibu_range}</div>
+        <div class="ibu-track"><div class="ibu-fill" style="width:${ibuPct}%"></div></div>
+      </div>
+    </div>
+    <div class="tag-section">
+      <div class="ts-head">主要ホップ <span style="font-size:10px;color:var(--text3)">（タップで解説）</span></div>
+      <div class="tag-row">${hopTags}</div>
+    </div>
+    <div class="tag-section">
+      <div class="ts-head">酵母 <span style="font-size:10px;color:var(--text3)">（タップで解説）</span></div>
+      <div class="tag-row">${yeastTags}</div>
+    </div>
+    <div class="tag-section">
+      <div class="ts-head">醸造技術 <span style="font-size:10px;color:var(--text3)">（タップで解説）</span></div>
+      <div class="tag-row">${brewTags}</div>
+    </div>
+    <div class="tag-section">
+      <div class="ts-head">おすすめペアリング</div>
+      <div class="tag-row">${s.pairings.map(p=>typeof p==='object'?`<div class="pair-item"><span class="pair-food">${p.food}</span><span class="pair-reason">${p.reason}</span></div>`:`<span class="tag">${p}</span>`).join('')}</div>
+    </div>
+    <div class="brewery-section">
+      <div class="sec-title">世界のおすすめ銘柄</div>
+      <div class="brewery-scroll">${breweryCards}</div>
+    </div>
+    <div class="next-section">
+      <div class="sec-title">関連スタイル</div>
+      <div class="next-row">${nextCards}</div>
+    </div>
+    <div style="height:20px;"></div>
+  `;
+  bindTooltips(container);
+}
+</script>
+</body>
+</html>
